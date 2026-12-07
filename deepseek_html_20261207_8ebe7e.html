@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOTA 2 HELPER — Архив Древних</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=MedievalSharp&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DOTA 2 HELPER — ВСЁ В ОДНОМ ФАЙЛЕ
+   ============================================================ */
+:root{
+  --coal:#0a0806; --stone:#1a1410; --bronze:#3d2b1f; --bronze-l:#5c4128;
+  --blood:#8b1a1a; --blood-l:#c22b2b; --gold:#c9a227; --gold-l:#f0d266;
+  --parch:#e8dcc0; --parch-dim:#a99b7c;
+  --cut:14px;
+  --font-title:'Cinzel','MedievalSharp',serif;
+  --font-body:'Rajdhani','Segoe UI',sans-serif;
+  --font-rune:'MedievalSharp',serif;
+  --glow-gold:0 0 18px rgba(201,162,39,.55);
+  --glow-blood:0 0 18px rgba(139,26,26,.7);
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;font-family:var(--font-body);background:var(--coal);color:var(--parch);
+  overflow:hidden;letter-spacing:.4px;cursor:none;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:none;}
+input,select{font-family:inherit;cursor:none;outline:none;}
+h1,h2,h3,h4{margin:0;font-family:var(--font-title);letter-spacing:2px;}
+::-webkit-scrollbar{width:12px;height:12px;}
+::-webkit-scrollbar-track{background:#0d0a08;border-left:1px solid #2a1f16;}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--bronze-l),var(--bronze));border:1px solid #0a0806;}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--bronze-l));}
+
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(139,26,26,.18), transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(201,162,39,.10), transparent 46%),
+    radial-gradient(circle at 50% 50%, #191310, #0a0806 78%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.3;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.5'/></svg>");
+  mix-blend-mode:overlay;
+}
+@media (pointer:coarse){ body,button,input,a{cursor:auto;} .cursor,.cursor-ring{display:none;} }
+
+.cursor{
+  position:fixed;width:22px;height:22px;left:0;top:0;z-index:99999;
+  pointer-events:none;transform:translate(-4px,-2px) rotate(-45deg);
+  background:linear-gradient(135deg,var(--gold-l),var(--gold) 40%,#6b5210);
+  clip-path:polygon(50% 0,58% 62%,100% 70%,58% 78%,50% 100%,42% 78%,0 70%,42% 62%);
+  filter:drop-shadow(0 0 6px rgba(201,162,39,.9));
+  transition:transform .08s ease-out, filter .15s;mix-blend-mode:screen;
+}
+.cursor-ring{
+  position:fixed;width:34px;height:34px;left:0;top:0;z-index:99998;
+  pointer-events:none;border-radius:50%;border:1px solid rgba(201,162,39,.35);
+  box-shadow:0 0 14px rgba(139,26,26,.4) inset;transform:translate(-17px,-17px);
+  transition:transform .18s ease-out,border-color .2s;
+}
+body.hovering .cursor{filter:drop-shadow(0 0 12px rgba(194,43,43,1));}
+body.hovering .cursor-ring{border-color:rgba(194,43,43,.7);}
+#fx{position:fixed;inset:0;z-index:99990;pointer-events:none;}
+
+/* --- КАРКАС --- */
+.app{display:flex;height:100vh;width:100%;}
+.sidebar{
+  width:250px;flex:0 0 250px;display:flex;flex-direction:column;
+  background:linear-gradient(180deg, rgba(61,43,31,.55), rgba(10,8,6,.96)),
+             repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px);
+  border-right:2px solid #2a1f16;
+  box-shadow:inset -8px 0 26px rgba(0,0,0,.8), 6px 0 30px rgba(0,0,0,.6);
+  z-index:30;transition:transform .3s ease;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:18px 16px 14px;
+  border-bottom:1px solid #2a1f16;background:linear-gradient(180deg,rgba(139,26,26,.20),transparent);}
+.brand-rune{font-family:var(--font-rune);font-size:30px;color:var(--blood-l);
+  text-shadow:0 0 14px rgba(194,43,43,.9);animation:runePulse 3s ease-in-out infinite;}
+@keyframes runePulse{0%,100%{opacity:.7;transform:scale(1);}50%{opacity:1;transform:scale(1.08);}}
+.brand-text{display:flex;flex-direction:column;line-height:1;}
+.brand-line1{font-family:var(--font-title);font-weight:900;font-size:19px;color:var(--gold);letter-spacing:3px;}
+.brand-line2{font-family:var(--font-title);font-size:13px;color:var(--parch-dim);letter-spacing:6px;margin-top:3px;}
+
+.nav{flex:1;overflow-y:auto;padding:10px 8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:5px;
+  font-family:var(--font-title);font-size:12px;letter-spacing:1.6px;color:var(--parch-dim);
+  text-transform:uppercase;border-left:3px solid transparent;
+  background:linear-gradient(90deg,rgba(61,43,31,.20),transparent);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+  transition:all .18s ease;width:100%;text-align:left;}
+.nav-item .ni-icon{font-size:15px;color:var(--bronze-l);width:18px;text-align:center;transition:.18s;}
+.nav-item:hover{color:var(--parch);border-left-color:var(--blood);
+  background:linear-gradient(90deg,rgba(139,26,26,.35),transparent);transform:translateX(4px);}
+.nav-item:hover .ni-icon{color:var(--gold);text-shadow:var(--glow-gold);}
+.nav-item.active{color:var(--gold-l);border-left-color:var(--gold);
+  background:linear-gradient(90deg,rgba(201,162,39,.20),rgba(139,26,26,.12));
+  box-shadow:inset 0 0 20px rgba(201,162,39,.12);}
+.nav-item.active .ni-icon{color:var(--gold-l);text-shadow:var(--glow-gold);}
+.sidebar-foot{padding:14px 16px;border-top:1px solid #2a1f16;display:flex;align-items:center;gap:10px;
+  font-size:11px;color:#6a5b46;}
+.sidebar-foot .sigil{font-family:var(--font-rune);font-size:22px;color:var(--bronze-l);}
+.sidebar-foot span{color:var(--blood-l);letter-spacing:1px;}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;
+  background:radial-gradient(circle at 70% 0%, rgba(61,43,31,.35), transparent 60%);}
+.topbar{display:flex;align-items:center;gap:18px;padding:12px 24px;
+  background:linear-gradient(180deg,rgba(26,20,16,.95),rgba(10,8,6,.85));
+  border-bottom:1px solid #2a1f16;box-shadow:0 6px 24px rgba(0,0,0,.7);z-index:20;}
+.menu-btn{display:none;font-size:20px;color:var(--gold);padding:6px 10px;
+  border:1px solid #2a1f16;background:rgba(61,43,31,.3);}
+.topbar-title{flex:1;min-width:0;}
+.topbar-title span{font-family:var(--font-title);font-size:16px;font-weight:700;
+  letter-spacing:3px;color:var(--gold-l);text-shadow:0 0 16px rgba(201,162,39,.35);display:block;}
+.topbar-title small{font-size:11px;color:#7a6a52;letter-spacing:1px;}
+.topbar-stats{display:flex;gap:18px;}
+.tstat{text-align:center;min-width:60px;}
+.tstat b{display:block;font-family:var(--font-title);font-size:18px;color:var(--gold);}
+.tstat span{font-size:10px;color:#6a5b46;text-transform:uppercase;letter-spacing:1px;}
+
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding:24px;position:relative;}
+.screen.enter{animation:screenIn .45s cubic-bezier(.2,.8,.3,1);}
+@keyframes screenIn{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(4px);}to{opacity:1;transform:none;filter:none;}}
+.footer{display:flex;justify-content:space-between;padding:8px 24px;font-size:10.5px;color:#4d4234;
+  letter-spacing:1px;border-top:1px solid #1a1410;background:#0b0907;}
+
+.panel{position:relative;background:linear-gradient(160deg,rgba(34,26,20,.95),rgba(16,12,9,.95));
+  border:1px solid #2f2318;
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+  box-shadow:inset 0 0 30px rgba(0,0,0,.6);}
+.panel-pad{padding:18px 20px;}
+.section-title{display:flex;align-items:center;gap:14px;margin:0 0 18px;
+  font-family:var(--font-title);font-size:20px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;}
+.section-title::before{content:"";width:6px;height:26px;background:var(--blood);box-shadow:0 0 14px var(--blood-l);}
+.section-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#3d2b1f,transparent);}
+.section-sub{color:#7a6a52;font-size:12.5px;margin:-10px 0 20px;letter-spacing:1px;}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+  font-family:var(--font-title);font-size:12px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--parch);
+  background:linear-gradient(180deg,var(--bronze-l),var(--bronze) 55%,#241a12);
+  border:1px solid #6b4b2c;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  transition:all .16s ease;position:relative;}
+.btn:hover{color:var(--gold-l);border-color:var(--gold);
+  background:linear-gradient(180deg,#6b4b2c,var(--bronze) 50%,#1c130d);
+  box-shadow:var(--glow-gold), inset 0 0 20px rgba(201,162,39,.15);transform:translateY(-2px);}
+.btn:active{transform:translateY(0) scale(.97);}
+.btn.blood{background:linear-gradient(180deg,#7a1616,#3d0b0b);border-color:#a52a2a;}
+.btn.blood:hover{box-shadow:var(--glow-blood);border-color:var(--blood-l);}
+.btn.ghost{background:rgba(61,43,31,.3);}
+
+.chip{display:inline-block;padding:3px 10px;font-size:10.5px;letter-spacing:1.2px;
+  text-transform:uppercase;border:1px solid #3d2b1f;background:rgba(61,43,31,.35);color:var(--parch-dim);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);}
+.chip.gold{color:var(--gold);border-color:#6b5210;background:rgba(201,162,39,.12);}
+.chip.blood{color:#e88;border-color:#5a1212;background:rgba(139,26,26,.22);}
+.chip.green{color:#8cd98f;border-color:#2e5a30;background:rgba(76,175,80,.12);}
+.chip.blue{color:#8cc8f0;border-color:#234a63;background:rgba(74,163,216,.12);}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;align-items:center;}
+.search-wrap{position:relative;flex:1;min-width:220px;}
+.search-wrap input{width:100%;padding:11px 14px 11px 40px;background:rgba(10,8,6,.85);
+  border:1px solid #3d2b1f;color:var(--parch);font-size:14px;letter-spacing:1px;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  transition:border-color .2s,box-shadow .2s;}
+.search-wrap input:focus{border-color:var(--gold);box-shadow:var(--glow-gold);}
+.search-wrap::before{content:"⚲";position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--bronze-l);font-size:16px;}
+.filter-group{display:flex;gap:6px;flex-wrap:wrap;}
+.fbtn{padding:8px 14px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;
+  border:1px solid #3d2b1f;color:var(--parch-dim);background:rgba(26,20,16,.7);
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  transition:all .15s;}
+.fbtn:hover{color:var(--parch);border-color:var(--bronze-l);}
+.fbtn.on{color:#0a0806;background:linear-gradient(180deg,var(--gold-l),var(--gold));
+  border-color:var(--gold-l);font-weight:700;box-shadow:0 0 16px rgba(201,162,39,.5);}
+
+/* HUB */
+.hub-hero{position:relative;padding:34px 30px;overflow:hidden;
+  background:radial-gradient(circle at 80% 20%, rgba(139,26,26,.35), transparent 55%),
+             linear-gradient(150deg,#251a13,#0d0a08 80%);
+  border:1px solid #3d2b1f;
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+  margin-bottom:20px;}
+.hub-hero h1{font-size:34px;letter-spacing:6px;color:var(--gold-l);text-shadow:0 0 26px rgba(201,162,39,.4);}
+.hub-hero h1 span{color:var(--blood-l);text-shadow:0 0 26px rgba(194,43,43,.7);}
+.hub-hero p{color:var(--parch-dim);max-width:620px;line-height:1.6;margin:14px 0 22px;font-size:14px;}
+.hub-hero .rune-bg{position:absolute;right:-30px;top:-40px;font-family:var(--font-rune);
+  font-size:280px;color:rgba(139,26,26,.08);pointer-events:none;animation:runePulse 6s ease-in-out infinite;}
+.hub-grid{display:grid;grid-template-columns:1fr 320px;gap:20px;}
+.portals{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;}
+.portal{position:relative;padding:22px 16px;text-align:left;overflow:hidden;
+  background:linear-gradient(160deg,rgba(61,43,31,.6),rgba(16,12,9,.9));
+  border:1px solid #3d2b1f;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  transition:all .2s ease;}
+.portal::after{content:"";position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle at 30% 0%,rgba(201,162,39,.28),transparent 65%);transition:opacity .25s;}
+.portal:hover{transform:translateY(-4px);border-color:var(--gold);
+  box-shadow:0 12px 32px rgba(0,0,0,.7), 0 0 24px rgba(201,162,39,.22);}
+.portal:hover::after{opacity:1;}
+.portal .p-icon{font-size:26px;color:var(--bronze-l);display:block;margin-bottom:10px;transition:.2s;}
+.portal:hover .p-icon{color:var(--gold-l);text-shadow:var(--glow-gold);}
+.portal .p-label{font-family:var(--font-title);font-size:12.5px;letter-spacing:2px;
+  color:var(--parch);text-transform:uppercase;display:block;}
+.portal .p-desc{font-size:11px;color:#7a6a52;margin-top:6px;display:block;line-height:1.4;}
+.hub-side{display:flex;flex-direction:column;gap:16px;}
+.side-panel{padding:16px 18px;}
+.side-panel h3{font-size:12px;letter-spacing:2.5px;color:var(--gold);margin-bottom:12px;
+  text-transform:uppercase;border-bottom:1px solid #2a1f16;padding-bottom:8px;}
+.bar-row{margin-bottom:12px;}
+.bar-row .bl{display:flex;justify-content:space-between;font-size:11px;color:var(--parch-dim);margin-bottom:5px;}
+.bar{height:8px;background:#0a0806;border:1px solid #2a1f16;overflow:hidden;}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blood),var(--gold));
+  box-shadow:0 0 12px rgba(201,162,39,.5);transition:width .6s cubic-bezier(.2,.8,.3,1);}
+.ticker{overflow:hidden;white-space:nowrap;border-top:1px solid #2a1f16;border-bottom:1px solid #2a1f16;
+  background:rgba(10,8,6,.8);padding:9px 0;margin-top:20px;}
+.ticker-track{display:inline-block;animation:tick 38s linear infinite;font-size:12px;color:var(--parch-dim);letter-spacing:1px;}
+.ticker-track span{margin:0 26px;}
+.ticker-track b{color:var(--blood-l);}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* HEROES */
+.hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+.hero-card{position:relative;overflow:hidden;
+  background:linear-gradient(160deg,rgba(40,30,22,.95),rgba(14,11,8,.98));
+  border:1px solid #33261a;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+  transition:transform .2s,box-shadow .2s,border-color .2s;cursor:none;}
+.hero-card:hover{transform:translateY(-5px);border-color:var(--gold);
+  box-shadow:0 16px 34px rgba(0,0,0,.8),0 0 22px rgba(201,162,39,.2);}
+.hero-card .avatar{height:96px;position:relative;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-title);font-size:34px;font-weight:900;color:rgba(0,0,0,.45);
+  letter-spacing:2px;overflow:hidden;}
+.hero-card .avatar::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(0,0,0,.14) 0 6px,transparent 6px 12px);}
+.hero-card .body{padding:10px 12px 12px;}
+.hero-card .hname{font-family:var(--font-title);font-size:13px;letter-spacing:1.5px;color:var(--parch);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hero-card .hru{font-size:11px;color:#7a6a52;margin-bottom:8px;}
+.hero-card .tags{display:flex;gap:4px;flex-wrap:wrap;}
+.hero-card .fav-btn{position:absolute;top:8px;right:8px;z-index:3;width:26px;height:26px;
+  display:grid;place-items:center;background:rgba(10,8,6,.75);border:1px solid #3d2b1f;
+  font-size:12px;color:#5a4a36;transition:.15s;}
+.hero-card .fav-btn:hover{color:var(--gold);border-color:var(--gold);}
+.hero-card .fav-btn.on{color:var(--blood-l);border-color:var(--blood);text-shadow:0 0 10px var(--blood-l);}
+.diff-dots{position:absolute;bottom:8px;right:10px;display:flex;gap:3px;z-index:3;}
+.diff-dots i{width:6px;height:6px;border-radius:50%;background:#2a1f16;display:block;}
+.diff-dots i.on{background:var(--blood-l);box-shadow:0 0 8px var(--blood);}
+
+/* MODAL */
+.modal-root{position:fixed;inset:0;z-index:9000;display:none;}
+.modal-root.open{display:block;}
+.modal-back{position:absolute;inset:0;background:rgba(4,3,2,.85);backdrop-filter:blur(4px);animation:fadeIn .22s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(880px,94vw);max-height:88vh;overflow-y:auto;
+  background:linear-gradient(160deg,#241a12,#0c0907 85%);border:1px solid #4a3524;
+  clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));
+  box-shadow:0 18px 46px rgba(0,0,0,.85),0 0 60px rgba(139,26,26,.2);
+  animation:modalIn .28s cubic-bezier(.2,.9,.3,1);}
+@keyframes modalIn{from{opacity:0;transform:translate(-50%,-46%) scale(.96);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+.modal-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:18px 22px;
+  background:linear-gradient(180deg,#2b2018,rgba(12,9,7,.96));border-bottom:1px solid #3d2b1f;}
+.modal-head h2{font-size:20px;letter-spacing:3px;color:var(--gold-l);}
+.modal-head .mh-sub{font-size:11px;color:#7a6a52;letter-spacing:1.5px;}
+.modal-close{margin-left:auto;width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid #4a3524;color:var(--parch-dim);font-size:16px;background:rgba(139,26,26,.18);transition:.15s;}
+.modal-close:hover{color:#fff;background:var(--blood);box-shadow:var(--glow-blood);}
+.modal-body{padding:22px;}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.m-grid{grid-template-columns:1fr;}}
+.m-block{background:rgba(10,8,6,.55);border:1px solid #2a1f16;padding:14px 16px;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));}
+.m-block h4{font-size:11px;letter-spacing:2.5px;color:var(--gold);margin-bottom:10px;
+  text-transform:uppercase;border-bottom:1px solid #2a1f16;padding-bottom:6px;}
+.m-block p{font-size:13px;line-height:1.6;color:var(--parch-dim);margin:0 0 8px;}
+.ability{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed #241a12;}
+.ability:last-child{border-bottom:none;}
+.ability .ab-ico{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;
+  font-family:var(--font-title);font-size:15px;font-weight:900;color:var(--gold);
+  background:linear-gradient(160deg,#3d2b1f,#0f0b08);border:1px solid #5c4128;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+.ability .ab-name{font-family:var(--font-title);font-size:12.5px;color:var(--parch);letter-spacing:1px;}
+.ability .ab-desc{font-size:12px;color:#8a7961;line-height:1.5;margin-top:3px;}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;}
+
+/* ITEMS */
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;}
+.item-card{display:flex;gap:12px;padding:12px;
+  background:linear-gradient(160deg,rgba(36,27,20,.95),rgba(13,10,8,.98));
+  border:1px solid #2f2318;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  transition:.18s;align-items:flex-start;cursor:none;}
+.item-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.7);}
+.item-ico{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;font-size:22px;color:var(--gold);
+  background:radial-gradient(circle at 35% 25%,#5c4128,#1a1410);border:1px solid #5c4128;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+.item-card .iname{font-family:var(--font-title);font-size:12.5px;color:var(--parch);letter-spacing:1px;}
+.item-card .icost{font-size:11px;color:var(--gold);letter-spacing:1px;margin:2px 0 4px;}
+.item-card .istat{font-size:11px;color:#7a6a52;line-height:1.4;}
+
+/* BUILDS */
+.build-list{display:grid;gap:14px;}
+.build-card{padding:16px 18px;
+  background:linear-gradient(160deg,rgba(36,27,20,.95),rgba(13,10,8,.98));
+  border:1px solid #2f2318;border-left:3px solid var(--blood);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  transition:.18s;}
+.build-card:hover{border-left-color:var(--gold);box-shadow:0 10px 28px rgba(0,0,0,.7);}
+.build-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+.build-head h4{font-size:15px;letter-spacing:2px;color:var(--gold-l);}
+.build-order{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.bo-item{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:11.5px;
+  background:rgba(61,43,31,.5);border:1px solid #3d2b1f;color:var(--parch-dim);}
+.bo-item b{color:var(--gold);font-weight:600;}
+.build-note{font-size:12.5px;color:#8a7961;line-height:1.6;margin-top:8px;}
+.build-timing{font-size:11px;color:var(--blood-l);letter-spacing:1.5px;margin-top:6px;}
+.skill-order{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0;}
+.so-cell{width:24px;height:24px;display:grid;place-items:center;font-size:10.5px;font-weight:700;
+  border:1px solid #3d2b1f;background:rgba(10,8,6,.5);color:var(--parch-dim);}
+.so-cell.q{color:#4aa3d8;border-color:#234a63;}
+.so-cell.w{color:#b8442a;border-color:#5a1f12;}
+.so-cell.e{color:#8cd98f;border-color:#2e5a30;}
+.so-cell.r{color:var(--gold-l);border-color:#6b5210;background:rgba(201,162,39,.15);}
+.so-cell.t{color:#c9a227;border-color:#6b5210;}
+
+/* CARDS / INFO */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.info-card{padding:16px 18px;
+  background:linear-gradient(160deg,rgba(33,25,18,.95),rgba(12,9,7,.98));
+  border:1px solid #2f2318;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  transition:.18s;}
+.info-card:hover{border-color:var(--bronze-l);transform:translateY(-2px);}
+.info-card h4{font-size:13px;letter-spacing:2px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.info-card h4::before{content:"◆";font-size:9px;color:var(--blood-l);}
+.info-card p{font-size:12.5px;line-height:1.65;color:#8a7961;margin:0;}
+
+/* TABLES */
+.table-wrap{overflow-x:auto;border:1px solid #2f2318;}
+table.ctable{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px;}
+table.ctable th{text-align:left;padding:12px 14px;background:#1a1410;font-family:var(--font-title);
+  font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;border-bottom:1px solid #3d2b1f;}
+table.ctable td{padding:11px 14px;border-bottom:1px solid #201810;color:var(--parch-dim);vertical-align:top;}
+table.ctable tr:hover td{background:rgba(61,43,31,.28);color:var(--parch);}
+table.ctable td:first-child{font-family:var(--font-title);color:var(--parch);letter-spacing:1px;}
+
+/* LANES */
+.lane-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+.lane-card{padding:18px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,rgba(40,30,22,.95),rgba(12,9,7,.98));
+  border:1px solid #2f2318;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));}
+.lane-card .lnum{font-family:var(--font-title);font-size:44px;font-weight:900;
+  color:rgba(139,26,26,.25);position:absolute;right:12px;top:2px;}
+.lane-card h4{font-size:13px;letter-spacing:2px;color:var(--gold);margin-bottom:8px;}
+.lane-card p{font-size:12.5px;color:#8a7961;line-height:1.6;margin:0 0 8px;}
+
+/* TRAINING */
+.train-wrap{display:grid;grid-template-columns:1fr 300px;gap:18px;}
+@media(max-width:900px){.train-wrap{grid-template-columns:1fr;}}
+.train-box{padding:24px;min-height:380px;
+  background:radial-gradient(circle at 50% 0%,rgba(139,26,26,.16),transparent 60%),
+             linear-gradient(160deg,#221a13,#0b0907);border:1px solid #3d2b1f;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));}
+.q-text{font-family:var(--font-title);font-size:18px;letter-spacing:1.5px;color:var(--parch);line-height:1.5;margin-bottom:22px;}
+.answers{display:grid;gap:10px;}
+.answer{padding:13px 16px;text-align:left;font-size:13.5px;color:var(--parch-dim);
+  background:rgba(61,43,31,.35);border:1px solid #3d2b1f;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  transition:.15s;}
+.answer:hover{border-color:var(--gold);color:var(--parch);transform:translateX(5px);background:rgba(61,43,31,.6);}
+.answer.correct{background:rgba(76,175,80,.25);border-color:#4caf50;color:#b7f0b9;}
+.answer.wrong{background:rgba(139,26,26,.35);border-color:var(--blood-l);color:#f0b7b7;}
+.answer:disabled{transform:none;}
+.train-hud{display:flex;gap:18px;margin-bottom:18px;font-family:var(--font-title);font-size:12px;letter-spacing:2px;}
+.train-hud b{color:var(--gold-l);font-size:16px;}
+
+/* TIERS */
+.tier{display:flex;gap:12px;margin-bottom:12px;align-items:stretch;}
+.tier-label{width:64px;flex:0 0 64px;display:grid;place-items:center;font-family:var(--font-title);
+  font-size:26px;font-weight:900;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));}
+.tier[data-t="S"] .tier-label{background:linear-gradient(160deg,#a51818,#4a0b0b);color:#ffd7d7;}
+.tier[data-t="A"] .tier-label{background:linear-gradient(160deg,#a57618,#4a340b);color:#ffe9b0;}
+.tier[data-t="B"] .tier-label{background:linear-gradient(160deg,#4a6b18,#22340b);color:#e0ffb0;}
+.tier[data-t="C"] .tier-label{background:linear-gradient(160deg,#1f4a6b,#0b2134);color:#b0e0ff;}
+.tier[data-t="D"] .tier-label{background:linear-gradient(160deg,#3d2b1f,#1a1410);color:#a99b7c;}
+.tier-zone{flex:1;min-height:74px;display:flex;flex-wrap:wrap;gap:8px;padding:10px;
+  background:rgba(10,8,6,.6);border:1px dashed #33261a;align-content:flex-start;}
+.tier-zone.over{border-color:var(--gold);background:rgba(201,162,39,.08);}
+.tchip{padding:6px 12px;font-size:11.5px;letter-spacing:1px;color:var(--parch);
+  background:linear-gradient(160deg,#3d2b1f,#1a1410);border:1px solid #5c4128;user-select:none;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));
+  transition:.15s;cursor:grab;}
+.tchip:hover{border-color:var(--gold);color:var(--gold-l);}
+.tchip.dragging{opacity:.35;cursor:grabbing;}
+
+/* PROFILE */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;}
+.ach{display:flex;gap:12px;padding:13px 15px;align-items:center;background:rgba(10,8,6,.6);
+  border:1px solid #2a1f16;opacity:.42;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  transition:.25s;}
+.ach.on{opacity:1;border-color:#6b5210;box-shadow:inset 0 0 22px rgba(201,162,39,.1);}
+.ach .a-ico{font-size:22px;color:#4d4234;}
+.ach.on .a-ico{color:var(--gold);text-shadow:var(--glow-gold);}
+.ach .a-name{font-family:var(--font-title);font-size:11.5px;letter-spacing:1.5px;color:var(--parch);}
+.ach .a-desc{font-size:10.5px;color:#6a5b46;margin-top:2px;}
+.profile-hero{display:flex;gap:20px;align-items:center;margin-bottom:22px;flex-wrap:wrap;}
+.profile-avatar{width:96px;height:96px;display:grid;place-items:center;font-family:var(--font-title);
+  font-size:38px;font-weight:900;color:var(--gold);background:radial-gradient(circle at 35% 25%,#4a3524,#0d0a07);
+  border:2px solid #6b5210;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+  box-shadow:var(--glow-gold);}
+.profile-meta h2{font-size:24px;letter-spacing:4px;color:var(--gold-l);}
+.profile-meta p{color:#7a6a52;font-size:12.5px;margin:6px 0 0;letter-spacing:1px;}
+
+/* PATCHES */
+.patch-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.patch-card{padding:18px 20px;margin-bottom:14px;
+  background:linear-gradient(160deg,rgba(33,25,18,.95),rgba(12,9,7,.98));
+  border:1px solid #2f2318;border-left:3px solid var(--bronze-l);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));}
+.patch-card:hover{border-left-color:var(--gold);}
+.patch-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;
+  border-bottom:1px solid #2a1f16;padding-bottom:10px;}
+.patch-ver{font-family:var(--font-title);font-size:18px;letter-spacing:2px;color:var(--gold-l);}
+.patch-date{font-size:11px;color:#7a6a52;letter-spacing:1px;}
+.patch-change{display:flex;gap:10px;padding:6px 0;font-size:12.5px;line-height:1.5;color:#9a8a72;
+  border-bottom:1px dashed #1e160f;}
+.patch-change:last-child{border-bottom:none;}
+.patch-change .pc-tag{flex:0 0 auto;font-family:var(--font-title);font-size:9.5px;letter-spacing:1px;
+  padding:2px 6px;height:fit-content;text-transform:uppercase;}
+.pc-buff{color:#8cd98f;background:rgba(76,175,80,.15);border:1px solid #2e5a30;}
+.pc-nerf{color:#e88;background:rgba(139,26,26,.18);border:1px solid #5a1212;}
+.pc-new{color:var(--gold);background:rgba(201,162,39,.12);border:1px solid #6b5210;}
+.pc-fix{color:#8cc8f0;background:rgba(74,163,216,.12);border:1px solid #234a63;}
+.pc-remove{color:#c99;background:rgba(90,18,18,.2);border:1px solid #4a0b0b;}
+
+/* TOASTS */
+.toasts{position:fixed;right:22px;bottom:22px;z-index:9500;display:flex;flex-direction:column;gap:10px;}
+.toast{min-width:250px;max-width:330px;padding:12px 16px;background:linear-gradient(160deg,#2b2018,#0d0a07);
+  border:1px solid #6b5210;border-left:3px solid var(--gold);
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  box-shadow:0 12px 30px rgba(0,0,0,.8),0 0 20px rgba(201,162,39,.15);
+  animation:toastIn .3s cubic-bezier(.2,.9,.3,1);}
+.toast.blood{border-color:#5a1212;border-left-color:var(--blood-l);}
+.toast .t-title{font-family:var(--font-title);font-size:10.5px;letter-spacing:2px;color:var(--gold);
+  text-transform:uppercase;margin-bottom:3px;}
+.toast.blood .t-title{color:#e88;}
+.toast .t-msg{font-size:12.5px;color:var(--parch-dim);line-height:1.4;}
+.toast.out{animation:toastOut .3s forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px);}to{opacity:1;transform:none;}}
+@keyframes toastOut{to{opacity:0;transform:translateX(60px);}}
+
+/* ADAPT */
+@media(max-width:1080px){ .hub-grid{grid-template-columns:1fr;} .topbar-stats{display:none;} }
+@media(max-width:820px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);box-shadow:20px 0 60px rgba(0,0,0,.9);}
+  .sidebar.open{transform:none;}
+  .menu-btn{display:block;}
+  .screen{padding:16px;}
+  .hub-hero h1{font-size:24px;letter-spacing:3px;}
+  .footer{flex-direction:column;gap:4px;}
+  .modal{width:96vw;max-height:92vh;}
+  .modal-body{padding:16px;}
+}
+@media(max-width:520px){
+  .hero-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+  .item-grid{grid-template-columns:1fr;}
+  .topbar-title span{font-size:13px;letter-spacing:2px;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor" class="cursor"></div>
+<div id="cursorRing" class="cursor-ring"></div>
+<canvas id="fx"></canvas>
+
+<div id="app" class="app">
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-rune">ᛟ</div>
+      <div class="brand-text">
+        <span class="brand-line1">DOTA&nbsp;2</span>
+        <span class="brand-line2">HELPER</span>
+      </div>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="sidebar-foot">
+      <div class="sigil">ᛉ</div>
+      <p>Архив Древних<br><span>v.7.36 // ЯМА</span></p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="menuBtn" class="menu-btn" aria-label="Меню">☰</button>
+      <div class="topbar-title">
+        <span id="topTitle">КОМАНДНЫЙ ЦЕНТР</span>
+        <small id="topSub">Загружаем данные из Архива Древних…</small>
+      </div>
+      <div class="topbar-stats">
+        <div class="tstat"><b id="statAch">0</b><span>достиж.</span></div>
+        <div class="tstat"><b id="statFav">0</b><span>избранных</span></div>
+        <div class="tstat"><b id="statBest">0</b><span>рекорд</span></div>
+      </div>
+    </header>
+    <section id="screen" class="screen"></section>
+    <footer class="footer">
+      <span>⚔ DOTA 2 HELPER — кровь за золото ⚔</span>
+      <span>Данные — фан-справочник. Valve не при делах.</span>
+    </footer>
+  </main>
+</div>
+
+<div id="modalRoot" class="modal-root"></div>
+<div id="toasts" class="toasts"></div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const ATTRS = {
+  strength:     { name:'Сила',      color:'#b8442a', grad:'linear-gradient(160deg,#7a2a18,#3a1208)' },
+  agility:      { name:'Ловкость',  color:'#4caf50', grad:'linear-gradient(160deg,#2f6b32,#12280f)' },
+  intelligence: { name:'Интеллект', color:'#4aa3d8', grad:'linear-gradient(160deg,#22506b,#0b1d28)' },
+  universal:    { name:'Универсал', color:'#c9a227', grad:'linear-gradient(160deg,#6b5210,#2b2005)' }
+};
+
+const NAV = [
+  { id:'hub',       label:'Командный центр', icon:'⌂' },
+  { id:'heroes',    label:'Герои',           icon:'♜' },
+  { id:'items',     label:'Предметы',        icon:'⚒' },
+  { id:'builds',    label:'Билды',           icon:'✦' },
+  { id:'patches',   label:'Патчи',           icon:'✉' },
+  { id:'mechanics', label:'Механики',        icon:'☰' },
+  { id:'counters',  label:'Контрпики',       icon:'⚔' },
+  { id:'lanes',     label:'Лейны',           icon:'▤' },
+  { id:'training',  label:'Тренировка',      icon:'◎' },
+  { id:'tierlist',  label:'Тир-лист',        icon:'★' },
+  { id:'profile',   label:'Профиль',         icon:'☗' },
+  { id:'glossary',  label:'Глоссарий',       icon:'✎' }
+];
+
+const ACHIEVEMENTS = NAV.map(n => ({
+  id:n.id, icon:n.icon,
+  name:'Раздел: '+n.label,
+  desc:'Открыть «'+n.label+'»'
+}));
+
+/* ---------- ГЕРОИ (20 полноценных) ---------- */
+const HEROES = [
+  { id:'antimage', name:'Anti-Mage', ru:'Антимаг', attr:'agility', roles:['Керри','Побег'], diff:2,
+    lore:'Изгнанник из монастыря Турстаура, поклявшийся вырезать всех, кто черпает силу из тайных искусств. Его клинки пьют ману, а ненависть — время.',
+    ab:[
+      {n:'Mana Break', d:'Каждая атака сжигает ману цели и наносит бонусный урон от сожжённого. Пассив.'},
+      {n:'Blink', d:'Мгновенный телепорт на короткую дистанцию. Основа выживания и добивания.'},
+      {n:'Counterspell', d:'Пассивное сопротивление магии. При активации отражает направленный спелл.'},
+      {n:'Mana Void', d:'Ультимейт: урон по площади, зависящий от недостающей маны цели. Оглушает.'}
+    ],
+    ctr:['Морфлинг','Шторм Спирит','Зевс'], syn:['Кристал Мейден','Лион','Шадоу Шаман'],
+    it:['Battle Fury','Manta Style','Abyssal Blade','Butterfly'],
+    build:{ order:['Battle Fury','Manta Style','Abyssal Blade','Butterfly','Satanic'],
+      skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5], timing:'BF 14-16 мин, Manta 20-22 мин.' } },
+
+  { id:'axe', name:'Axe', ru:'Акс', attr:'strength', roles:['Инициатор','Оффлейн'], diff:1,
+    lore:'Могул-Хан, вождь Красного Отряда. Рубит первым, спрашивает потом — если вообще спрашивает.',
+    ab:[
+      {n:"Berserker's Call", d:'Заставляет врагов вокруг атаковать Акс в ближнем бою. Даёт броню.'},
+      {n:'Battle Hunger', d:'Проклинает врага: он теряет HP и скорость, пока не убьёт юнита.'},
+      {n:'Counter Helix', d:'При получении атаки Акс раскручивается и бьёт по всем врагам вокруг.'},
+      {n:'Culling Blade', d:'Ультимейт: добивает цель ниже порога HP. При убийстве — обнуление кулдауна.'}
+    ],
+    ctr:['Сларк','Фантом Ассасин','Джаггернаут'], syn:['Магнус','Тайдхантер','Дазл'],
+    it:['Blink Dagger','Blade Mail','Crimson Guard','Heart of Tarrasque'],
+    build:{ order:['Vanguard','Blink Dagger','Blade Mail','Crimson Guard','Heart'],
+      skill:[2,1,3,3,3,4,3,1,1,2,4,1,2,2,5,4,5,5], timing:'Blink 10-12 мин, Crimson 20 мин.' } },
+
+  { id:'crystal', name:'Crystal Maiden', ru:'Кристал Мейден', attr:'intelligence', roles:['Поддержка','Дизейблер'], diff:1,
+    lore:'Рилай, ледяная волшебница из Икингвейла. Холод — её единственный собеседник.',
+    ab:[
+      {n:'Crystal Nova', d:'Взрыв льда по площади: урон и замедление атаки.'},
+      {n:'Frostbite', d:'Заморозка цели: обездвиживание и периодический урон.'},
+      {n:'Arcane Aura', d:'Пассивно восстанавливает ману всем союзникам на карте.'},
+      {n:'Freezing Field', d:'Ультимейт: канал ледяного шторма с огромным уроном по площади.'}
+    ],
+    ctr:['Акс','Тини','Свен'], syn:['Антимаг','Магнус','Энигма'],
+    it:['Glimmer Cape','Force Staff','Aghanim\'s Shard','Black King Bar'],
+    build:{ order:['Tranquil Boots','Magic Wand','Glimmer Cape','Force Staff','Aghanim'],
+      skill:[1,2,3,2,2,4,2,1,1,3,4,1,3,3,5,4,5,5], timing:'Glimmer 8-10 мин, Force 14-16 мин.' } },
+
+  { id:'juggernaut', name:'Juggernaut', ru:'Джаггернаут', attr:'agility', roles:['Керри','Побег'], diff:1,
+    lore:'Юрнеро, воин-мастер клинка и единственный, кто умеет улыбаться под маской.',
+    ab:[
+      {n:'Blade Fury', d:'Вращение клинков: неуязвимость к магии и урон по площади.'},
+      {n:'Healing Ward', d:'Тотем лечит союзников процентом от их HP.'},
+      {n:'Blade Dance', d:'Пассивный крит.'},
+      {n:'Omnislash', d:'Ультимейт: серия неуязвимых прыжков с атаками по цели.'}
+    ],
+    ctr:['Сларк','Пудж','Акс'], syn:['Кристал Мейден','Тайдхантер','Магнус'],
+    it:['Battle Fury','Manta Style','Abyssal Blade','Butterfly'],
+    build:{ order:['Phase Boots','Battle Fury','Manta','Abyssal','Butterfly'],
+      skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5], timing:'BF 15 мин, Manta 22 мин.' } },
+
+  { id:'invoker', name:'Invoker', ru:'Инвокер', attr:'intelligence', roles:['Мидер','Нюкер'], diff:3,
+    lore:'Карл, последний из Квелингтонов. Знает десять заклинаний и ноль сомнений.',
+    ab:[
+      {n:'Quas / Wex / Exort', d:'Три сферы, комбинации которых дают десять разных способностей.'},
+      {n:'Invoke', d:'Комбинирует сферы в активное заклинание.'},
+      {n:'Sun Strike', d:'Глобальный удар чистым уроном по области.'},
+      {n:'Chaos Meteor', d:'Метеор катится по линии, сжигая всё.'}
+    ],
+    ctr:['Снайпер','Зевс','Лина'], syn:['Магнус','Энигма','Фейслесс Войд'],
+    it:['Aghanim\'s Scepter','Octarine Core','Refresher Orb','Blink Dagger'],
+    build:{ order:['Hand of Midas','Aghanim Scepter','Octarine','Refresher','Blink'],
+      skill:[2,2,2,1,1,1,3,3,3,2,2,1,1,3,3,5,5,5], timing:'Aghs 18-20 мин, Octarine 30 мин.' } },
+
+  { id:'lina', name:'Lina', ru:'Лина', attr:'intelligence', roles:['Мидер','Нюкер'], diff:2,
+    lore:'Огненная сестра Кристал Мейден. Лёд и пламя — две стороны одной крови.',
+    ab:[
+      {n:'Dragon Slave', d:'Волна огня по линии, пробивающая врагов.'},
+      {n:'Light Strike Array', d:'Столб пламени с задержкой оглушает по площади.'},
+      {n:'Fiery Soul', d:'Пассивка: каждый каст даёт скорость атаки и передвижения.'},
+      {n:'Laguna Blade', d:'Ультимейт: молния чистого урона по одной цели.'}
+    ],
+    ctr:['Снайпер','Тини','Дроу Рейнджер'], syn:['Магнус','Энигма','Шадоу Шаман'],
+    it:['Aether Lens','Aghanim\'s Scepter','Octarine Core','Black King Bar'],
+    build:{ order:['Arcane Boots','Aether Lens','Aghanim Scepter','Octarine','BKB'],
+      skill:[1,2,1,3,1,4,1,3,3,2,4,2,2,3,5,4,5,5], timing:'Aether 10 мин, Aghs 18 мин.' } },
+
+  { id:'lion', name:'Lion', ru:'Лион', attr:'intelligence', roles:['Поддержка','Дизейблер'], diff:2,
+    lore:'Демонический колдун, променявший душу на власть над чужими душами.',
+    ab:[
+      {n:'Earth Spike', d:'Шипы из земли подбрасывают и оглушают по линии.'},
+      {n:'Hex', d:'Превращает врага в лягушку: молчание и замедление.'},
+      {n:'Mana Drain', d:'Высасывает ману из цели, замедляя её.'},
+      {n:'Finger of Death', d:'Ультимейт: огромный урон по цели. Убийство усиливает урон.'}
+    ],
+    ctr:['Антимаг','Дроу Рейнджер','Свен'], syn:['Кристал Мейден','Акс','Магнус'],
+    it:['Blink Dagger','Force Staff','Aghanim\'s Shard','Aether Lens'],
+    build:{ order:['Tranquil','Magic Wand','Blink','Force Staff','Aghs Shard'],
+      skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5], timing:'Blink 12-14 мин (поддержка).' } },
+
+  { id:'magnus', name:'Magnus', ru:'Магнус', attr:'strength', roles:['Инициатор','Оффлейн'], diff:2,
+    lore:'Магнорок, рогатый гигант, который меняет ход битвы одним движением.',
+    ab:[
+      {n:'Shockwave', d:'Волна урона по линии, притягивающая врагов.'},
+      {n:'Empower', d:'Усиливает урон и клив союзнику.'},
+      {n:'Skewer', d:'Рывок, пронзающий и отбрасывающий врагов назад.'},
+      {n:'Reverse Polarity', d:'Ультимейт: стягивает всех врагов в одну точку и оглушает.'}
+    ],
+    ctr:['Снайпер','Дроу Рейнджер','Кристал Мейден'], syn:['Фейслесс Войд','Инвокер','Энигма'],
+    it:['Blink Dagger','Refresher Orb','Black King Bar','Shiva\'s Guard'],
+    build:{ order:['Arcane Boots','Blink Dagger','Refresher','BKB','Shiva'],
+      skill:[1,3,1,3,1,4,1,3,3,2,4,2,2,2,5,4,5,5], timing:'Blink 12 мин, Refresher 25 мин.' } },
+
+  { id:'pa', name:'Phantom Assassin', ru:'Фантом Ассасин', attr:'agility', roles:['Керри','Побег'], diff:2,
+    lore:'Мортред, убийца, чьё лицо не запомнил никто из живых.',
+    ab:[
+      {n:'Stifling Dagger', d:'Кинжал с замедлением и шансом крита.'},
+      {n:'Phantom Strike', d:'Телепорт к цели с бонусной скоростью атаки.'},
+      {n:'Blur', d:'Уклонение от атак и невидимость на миникарте.'},
+      {n:'Coup de Grace', d:'Ультимейт: огромный шанс крита.'}
+    ],
+    ctr:['Кристал Мейден','Снайпер','Дроу Рейнджер'], syn:['Магнус','Акс','Кристал Мейден'],
+    it:['Battle Fury','Desolator','Abyssal Blade','Butterfly'],
+    build:{ order:['Phase Boots','Battle Fury','Desolator','Abyssal','Butterfly'],
+      skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5], timing:'BF 15 мин, Deso 22 мин.' } },
+
+  { id:'pudge', name:'Pudge', ru:'Пудж', attr:'strength', roles:['Инициатор','Оффлейн'], diff:2,
+    lore:'Мясник с крюком. Запах гнили — последнее, что слышит враг.',
+    ab:[
+      {n:'Meat Hook', d:'Крюк притягивает первого врага на пути.'},
+      {n:'Rot', d:'Токсичное облако: урон себе и врагам вокруг.'},
+      {n:'Flesh Heap', d:'Пассивно копит силу за убийства и даёт сопротивление магии.'},
+      {n:'Dismember', d:'Ультимейт: удерживает и разрывает цель, восстанавливая HP.'}
+    ],
+    ctr:['Кристал Мейден','Снайпер','Дроу Рейнджер'], syn:['Акс','Магнус','Кристал Мейден'],
+    it:['Blink Dagger','Aghanim\'s Scepter','Blade Mail','Heart of Tarrasque'],
+    build:{ order:['Soul Ring','Tranquil','Blink Dagger','Aghs Scepter','Heart'],
+      skill:[1,3,3,2,3,4,3,1,1,2,4,1,2,2,5,4,5,5], timing:'Blink 12 мин, Aghs 22 мин.' } },
+
+  { id:'sf', name:'Shadow Fiend', ru:'Шэдоу Фиенд', attr:'agility', roles:['Мидер','Керри'], diff:3,
+    lore:'Невермор, собиратель душ. Чем больше душ — тем страшнее его удар.',
+    ab:[
+      {n:'Shadowraze', d:'Три взрыва тени на разной дистанции перед героем.'},
+      {n:'Necromastery', d:'Копит души, повышающие урон.'},
+      {n:'Presence of the Dark Lord', d:'Аура снижает броню врагов вокруг.'},
+      {n:'Requiem of Souls', d:'Ультимейт: волна душ по площади, урон и замедление.'}
+    ],
+    ctr:['Снайпер','Кристал Мейден','Зевс'], syn:['Магнус','Энигма','Дарк Сир'],
+    it:['Black King Bar','Blink Dagger','Satanic','Butterfly'],
+    build:{ order:['Bottle','Power Treads','BKB','Blink','Satanic'],
+      skill:[1,2,1,2,1,4,1,2,2,3,4,3,3,3,5,4,5,5], timing:'BKB 18 мин, Blink 22 мин.' } },
+
+  { id:'slark', name:'Slark', ru:'Сларк', attr:'agility', roles:['Керри','Побег'], diff:3,
+    lore:'Тюремщик Тёмного Рифа, что крадёт атрибуты вместе с жизнью.',
+    ab:[
+      {n:'Dark Pact', d:'Взрыв тёмной магии вокруг, снимающий дебаффы.'},
+      {n:'Pounce', d:'Прыжок с привязкой цели к месту.'},
+      {n:'Essence Shift', d:'Атаки крадут атрибуты врагов и усиливают Сларка.'},
+      {n:'Shadow Dance', d:'Ультимейт: невидимость с регенерацией и невидимость на миникарте.'}
+    ],
+    ctr:['Кристал Мейден','Снайпер','Дроу Рейнджер'], syn:['Кристал Мейден','Акс','Магнус'],
+    it:['Echo Sabre','Eye of Skadi','Silver Edge','Abyssal Blade'],
+    build:{ order:['Power Treads','Echo Sabre','Skadi','Silver Edge','Abyssal'],
+      skill:[2,1,3,3,3,4,3,2,2,1,4,2,1,1,5,4,5,5], timing:'Echo 15 мин, Skadi 28 мин.' } },
+
+  { id:'sniper', name:'Sniper', ru:'Снайпер', attr:'agility', roles:['Керри','Нюкер'], diff:1,
+    lore:'Кардел Шарпфут, убивающий с расстояния, с которого тебя даже не видно.',
+    ab:[
+      {n:'Shrapnel', d:'Осколочные заряды: урон и замедление по площади.'},
+      {n:'Headshot', d:'Шанс нанести бонусный урон и замедлить.'},
+      {n:'Take Aim', d:'Увеличивает дальность атаки.'},
+      {n:'Assassinate', d:'Ультимейт: прицельный выстрел с огромной дистанции.'}
+    ],
+    ctr:['Кристал Мейден','Пудж','Акс'], syn:['Магнус','Оракл','Кристал Мейден'],
+    it:['Maelstrom','Hurricane Pike','Manta Style','Satanic'],
+    build:{ order:['Power Treads','Maelstrom','Hurricane Pike','Manta','Satanic'],
+      skill:[1,3,1,3,1,4,1,3,3,2,4,2,2,2,5,4,5,5], timing:'Maelstrom 12 мин, Pike 22 мин.' } },
+
+  { id:'storm', name:'Storm Spirit', ru:'Шторм Спирит', attr:'intelligence', roles:['Мидер','Побег'], diff:3,
+    lore:'Раиджин Тандеркег, дух бури, что летит сквозь врагов как молния.',
+    ab:[
+      {n:'Static Remnant', d:'Оставляет копию, взрывающуюся при приближении врага.'},
+      {n:'Electric Vortex', d:'Притягивает врага к себе.'},
+      {n:'Overload', d:'Атаки после каста наносят бонусный урон и замедляют.'},
+      {n:'Ball Lightning', d:'Ультимейт: полёт сквозь карту, урон и неуязвимость.'}
+    ],
+    ctr:['Снайпер','Кристал Мейден','Зевс'], syn:['Магнус','Энигма','Дарк Сир'],
+    it:['Bloodstone','Black King Bar','Shiva\'s Guard','Linken\'s Sphere'],
+    build:{ order:['Bottle','Arcane Boots','Bloodstone','BKB','Shiva'],
+      skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5], timing:'Bloodstone 22 мин, BKB 28 мин.' } },
+
+  { id:'sven', name:'Sven', ru:'Свен', attr:'strength', roles:['Керри','Инициатор'], diff:1,
+    lore:'Рыцарь-изгнанник, чей меч тяжелее иного щита.',
+    ab:[
+      {n:'Storm Hammer', d:'Молот оглушает врагов по площади.'},
+      {n:'Great Cleave', d:'Атаки рубят по области.'},
+      {n:'Warcry', d:'Аура брони и скорости для союзников.'},
+      {n:'God\'s Strength', d:'Ультимейт: колоссальный бонус к урону.'}
+    ],
+    ctr:['Кристал Мейден','Снайпер','Дроу Рейнджер'], syn:['Магнус','Кристал Мейден','Энигма'],
+    it:['Blink Dagger','Black King Bar','Echo Sabre','Daedalus'],
+    build:{ order:['Power Treads','Blink Dagger','BKB','Echo Sabre','Daedalus'],
+      skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5], timing:'Blink 16 мин, BKB 22 мин.' } },
+
+  { id:'tide', name:'Tidehunter', ru:'Тайдхантер', attr:'strength', roles:['Инициатор','Оффлейн'], diff:2,
+    lore:'Лидер Морских Глубин, чья раковина помнит древние войны.',
+    ab:[
+      {n:'Gush', d:'Поток воды замедляет и снижает броню цели.'},
+      {n:'Kraken Shell', d:'Пассивно снижает урон и снимает дебаффы.'},
+      {n:'Anchor Smash', d:'Удар якорем по области со снижением урона врагов.'},
+      {n:'Ravage', d:'Ультимейт: щупальца подбрасывают всех врагов вокруг.'}
+    ],
+    ctr:['Кристал Мейден','Снайпер','Дроу Рейнджер'], syn:['Магнус','Энигма','Кристал Мейден'],
+    it:['Blink Dagger','Refresher Orb','Shiva\'s Guard','Black King Bar'],
+    build:{ order:['Arcane Boots','Blink Dagger','Refresher','Shiva','BKB'],
+      skill:[2,1,3,3,3,4,3,2,2,1,4,2,1,1,5,4,5,5], timing:'Blink 12 мин, Refresher 30 мин.' } },
+
+  { id:'tiny', name:'Tiny', ru:'Тини', attr:'strength', roles:['Керри','Нюкер'], diff:2,
+    lore:'Каменный гигант, что растёт с каждым убийством и бьёт как лавина.',
+    ab:[
+      {n:'Avalanche', d:'Обрушивает камни, оглушая по площади.'},
+      {n:'Toss', d:'Подбрасывает и швыряет юнита в цель.'},
+      {n:'Tree Grab', d:'Вырывает дерево и бьёт им по площади.'},
+      {n:'Grow', d:'Ультимейт: огромный урон, броня и клив за счёт размера.'}
+    ],
+    ctr:['Кристал Мейден','Снайпер','Дроу Рейнджер'], syn:['Магнус','Кристал Мейден','Энигма'],
+    it:['Blink Dagger','Aghanim\'s Scepter','Echo Sabre','Black King Bar'],
+    build:{ order:['Arcane Boots','Blink','Aghs Scepter','Echo Sabre','BKB'],
+      skill:[1,2,1,2,1,4,1,2,2,3,4,3,3,3,5,4,5,5], timing:'Blink 14 мин, Aghs 22 мин.' } },
+
+  { id:'ursa', name:'Ursa', ru:'Урса', attr:'agility', roles:['Керри','Джунглер'], diff:1,
+    lore:'Ульфсаар, медведь-воин, чьи когти рвут броню как бумагу.',
+    ab:[
+      {n:'Earthshock', d:'Прыжок с замедлением и уроном по площади.'},
+      {n:'Overpower', d:'Ускоряет атаки и увеличивает их количество.'},
+      {n:'Fury Swipes', d:'Каждая атака наносит нарастающий бонусный урон.'},
+      {n:'Enrage', d:'Ультимейт: снижение урона и усиленные атаки.'}
+    ],
+    ctr:['Кристал Мейден','Снайпер','Дроу Рейнджер'], syn:['Магнус','Кристал Мейден','Акс'],
+    it:['Blink Dagger','Diffusal Blade','Black King Bar','Satanic'],
+    build:{ order:['Phase Boots','Blink','Diffusal','BKB','Satanic'],
+      skill:[2,3,3,3,3,4,1,2,2,1,4,1,1,2,5,4,5,5], timing:'Blink 12 мин, Diffusal 20 мин.' } },
+
+  { id:'venge', name:'Vengeful Spirit', ru:'Венджфул Спирит', attr:'agility', roles:['Поддержка','Инициатор'], diff:1,
+    lore:'Шендельзар, падшая небесная, что мстит за каждую несправедливость мира.',
+    ab:[
+      {n:'Magic Missile', d:'Оглушающий снаряд по цели.'},
+      {n:'Wave of Terror', d:'Волна снижает броню и урон врагов.'},
+      {n:'Vengeance Aura', d:'Аура бонусного урона союзникам.'},
+      {n:'Nether Swap', d:'Ультимейт: меняется местами с любым героем.'}
+    ],
+    ctr:['Снайпер','Кристал Мейден','Дроу Рейнджер'], syn:['Магнус','Энигма','Кристал Мейден'],
+    it:['Force Staff','Aghanim\'s Scepter','Glimmer Cape','Solar Crest'],
+    build:{ order:['Tranquil','Magic Wand','Force Staff','Aghs Scepter','Glimmer'],
+      skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5], timing:'Force 12 мин, Aghs 25 мин.' } },
+
+  { id:'zeus', name:'Zeus', ru:'Зевс', attr:'intelligence', roles:['Мидер','Нюкер'], diff:1,
+    lore:'Царь богов, что бьёт молнией по площадям и не спрашивает имён.',
+    ab:[
+      {n:'Arc Lightning', d:'Прыгающая молния по нескольким целям.'},
+      {n:'Lightning Bolt', d:'Удар молнии с оглушением и обзором.'},
+      {n:'Heavenly Jump', d:'Прыжок с замедлением вокруг.'},
+      {n:'Thundergod\'s Wrath', d:'Ультимейт: глобальный удар по всем врагам на карте.'}
+    ],
+    ctr:['Снайпер','Кристал Мейден','Дроу Рейнджер'], syn:['Магнус','Энигма','Кристал Мейден'],
+    it:['Aghanim\'s Scepter','Aether Lens','Octarine Core','Bloodstone'],
+    build:{ order:['Arcane Boots','Aether Lens','Aghs Scepter','Octarine','Bloodstone'],
+      skill:[1,2,1,2,1,4,1,2,2,3,4,3,3,3,5,4,5,5], timing:'Aether 10 мин, Aghs 20 мин.' } },
+
+  { id:'lc', name:'Legion Commander', ru:'Легион Коммандер', attr:'strength', roles:['Оффлейн','Инициатор'], diff:2,
+    lore:'Тресдин, командир, что выигрывает дуэли и забирает чужую силу.',
+    ab:[
+      {n:'Overwhelming Odds', d:'Урон и ускорение, зависящие от числа врагов.'},
+      {n:'Press the Attack', d:'Снимает дебаффы и лечит союзника.'},
+      {n:'Moment of Courage', d:'Шанс на контратаку с вампиризмом.'},
+      {n:'Duel', d:'Ультимейт: дуэль один на один. Победитель получает урон навсегда.'}
+    ],
+    ctr:['Кристал Мейден','Снайпер','Дроу Рейнджер'], syn:['Магнус','Акс','Кристал Мейден'],
+    it:['Blink Dagger','Blade Mail','Black King Bar','Assault Cuirass'],
+    build:{ order:['Phase Boots','Blink Dagger','Blade Mail','BKB','Assault'],
+      skill:[1,3,1,2,1,4,1,3,3,2,4,2,2,3,5,4,5,5], timing:'Blink 12 мин, Blade Mail 18 мин.' } }
+];
+
+/* ---------- ПРЕДМЕТЫ (40+) ---------- */
+const ITEM_CATS = { weapon:'Оружие', armor:'Броня', artifact:'Артефакты', boots:'Обувь', consumable:'Расходники' };
+const ITEMS = [
+  {id:'battlefury', name:'Battle Fury', ru:'Боевая Ярость', cat:'weapon', cost:4100, icon:'⚔', stats:'+65 урона, +7 HP-рег', desc:'Клив по области. Ядро для фарма и Антимагов.'},
+  {id:'manta', name:'Manta Style', ru:'Манта', cat:'weapon', cost:4750, icon:'⚔', stats:'+26 ловкости, +12 силы', desc:'Призывает две иллюзии и снимает дебаффы.'},
+  {id:'sny', name:'Sange and Yasha', ru:'Санг и Яша', cat:'weapon', cost:4100, icon:'⚔', stats:'+16 силы, +16 ловкости', desc:'Баланс урона, выживаемости и скорости.'},
+  {id:'abyssal', name:'Abyssal Blade', ru:'Абиссал', cat:'weapon', cost:6400, icon:'⚔', stats:'+35 урона, +250 HP', desc:'Активный стан сквозь иммунитет к магии.'},
+  {id:'mkb', name:'Monkey King Bar', ru:'МКБ', cat:'weapon', cost:4700, icon:'⚔', stats:'+40 урона', desc:'Шанс на «пирс» — игнорирует уклонение.'},
+  {id:'daedalus', name:'Daedalus', ru:'Дедалус', cat:'weapon', cost:5100, icon:'⚔', stats:'+80 урона', desc:'Крит 30% на 225% урона.'},
+  {id:'butterfly', name:'Butterfly', ru:'Баттерфляй', cat:'weapon', cost:4975, icon:'⚔', stats:'+35 ловкости, +35 уклонения', desc:'Уклонение от атак и скорость.'},
+  {id:'deso', name:'Desolator', ru:'Десолейтор', cat:'weapon', cost:3500, icon:'⚔', stats:'+50 урона', desc:'Снижает броню цели на 6. Идеален против танков.'},
+  {id:'nullifier', name:'Nullifier', ru:'Нуллифаер', cat:'weapon', cost:4700, icon:'⚔', stats:'+80 урона, +10 брони', desc:'Снимает баффы и блокирует предметы врага.'},
+  {id:'mjollnir', name:'Mjollnir', ru:'Мьёльнир', cat:'weapon', cost:5500, icon:'⚔', stats:'+65 AS, +25 урона', desc:'Молнии по площади и щит-разряд.'},
+  {id:'maelstrom', name:'Maelstrom', ru:'Мальстрём', cat:'weapon', cost:2950, icon:'⚔', stats:'+25 урона, +25 AS', desc:'Шанс на цепную молнию. Ускоряет фарм.'},
+  {id:'diffusal', name:'Diffusal Blade', ru:'Диффузал', cat:'weapon', cost:2500, icon:'⚔', stats:'+15 ловкости, +10 инты', desc:'Сжигает ману и замедляет при атаке.'},
+  {id:'basher', name:'Skull Basher', ru:'Башер', cat:'weapon', cost:2875, icon:'⚔', stats:'+30 урона, +10 силы', desc:'Шанс оглушить при атаке.'},
+  {id:'radiance', name:'Radiance', ru:'Радианс', cat:'weapon', cost:4700, icon:'⚔', stats:'+65 урона', desc:'Аура ожога по площади и промах врагов.'},
+  {id:'rapier', name:'Divine Rapier', ru:'Божественная Рапира', cat:'weapon', cost:5900, icon:'⚔', stats:'+350 урона', desc:'Абсолютная мощь. Выпадает при смерти.'},
+  {id:'skadi', name:'Eye of Skadi', ru:'Око Скади', cat:'weapon', cost:5300, icon:'⚔', stats:'+25 ко всем статам, +250 HP/MP', desc:'Замедление атаками. Лучший «стат-стик».'},
+  {id:'silver', name:'Silver Edge', ru:'Серебряное Лезвие', cat:'weapon', cost:5300, icon:'⚔', stats:'+50 урона, +15 ловкости', desc:'Невидимость и отключение пассивок врага.'},
+  {id:'orchid', name:'Orchid Malevolence', ru:'Орхидея', cat:'weapon', cost:3475, icon:'⚔', stats:'+30 урона, +30 AS', desc:'Молчание цели на 5 секунд.'},
+  {id:'echo', name:'Echo Sabre', ru:'Эхо Сейбр', cat:'weapon', cost:2700, icon:'⚔', stats:'+15 силы, +10 инты', desc:'Двойная атака с замедлением.'},
+
+  {id:'bkb', name:'Black King Bar', ru:'БКБ', cat:'armor', cost:4050, icon:'🛡', stats:'+10 силы, +24 урона', desc:'Иммунитет к магии. Священный предмет любой игры.'},
+  {id:'shiva', name:"Shiva's Guard", ru:'Щит Шивы', cat:'armor', cost:4850, icon:'🛡', stats:'+30 инты, +15 брони', desc:'Аура замедления и активный мороз по площади.'},
+  {id:'assault', name:'Assault Cuirass', ru:'Кираса', cat:'armor', cost:5125, icon:'🛡', stats:'+30 AS, +10 брони', desc:'Аура брони союзникам и -броня врагам.'},
+  {id:'heart', name:'Heart of Tarrasque', ru:'Сердце Тарраска', cat:'armor', cost:5000, icon:'🛡', stats:'+40 силы, +250 HP', desc:'Огромная регенерация вне боя.'},
+  {id:'crimson', name:'Crimson Guard', ru:'Багровый Доспех', cat:'armor', cost:3625, icon:'🛡', stats:'+12 силы, +8 брони', desc:'Активный барьер от физического урона.'},
+  {id:'pipe', name:'Pipe of Insight', ru:'Труба Прозрения', cat:'armor', cost:3475, icon:'🛡', stats:'+12 HP-рег, +8 сопр. магии', desc:'Барьер от магии для всей команды.'},
+  {id:'blademail', name:'Blade Mail', ru:'Клинковая Почта', cat:'armor', cost:2175, icon:'🛡', stats:'+28 урона, +10 брони', desc:'Возвращает полученный урон атакующим.'},
+  {id:'vanguard', name:'Vanguard', ru:'Авангард', cat:'armor', cost:1700, icon:'🛡', stats:'+250 HP, +5 HP-рег', desc:'Шанс блокировать физический урон.'},
+  {id:'lotus', name:'Lotus Orb', ru:'Лотос', cat:'armor', cost:3850, icon:'🛡', stats:'+10 брони, +250 HP/MP', desc:'Отражает направленные заклинания обратно.'},
+
+  {id:'aghs', name:"Aghanim's Scepter", ru:'Скипетр Аганима', cat:'artifact', cost:4200, icon:'✦', stats:'+10 ко всем статам', desc:'Усиливает ультимейт героя или даёт новый.'},
+  {id:'shard', name:"Aghanim's Shard", ru:'Осколок Аганима', cat:'artifact', cost:1400, icon:'✦', stats:'+10 ко всем статам', desc:'Даёт герою дополнительную способность.'},
+  {id:'blink', name:'Blink Dagger', ru:'Блинк', cat:'artifact', cost:2250, icon:'✦', stats:'—', desc:'Телепорт на 1200. Основа любой инициации.'},
+  {id:'force', name:'Force Staff', ru:'Форс Стафф', cat:'artifact', cost:2200, icon:'✦', stats:'+10 инты', desc:'Толкает союзника или врага вперёд.'},
+  {id:'euls', name:"Eul's Scepter", ru:'Посох Эула', cat:'artifact', cost:2600, icon:'✦', stats:'+10 инты, +2.5 рег. маны', desc:'Подбрасывает цель в воздух: спасение или сетап.'},
+  {id:'vyse', name:'Scythe of Vyse', ru:'Коса Вайса', cat:'artifact', cost:5675, icon:'✦', stats:'+35 инты', desc:'Превращает врага в овцу. Топовый дизейбл.'},
+  {id:'refresher', name:'Refresher Orb', ru:'Рефрешер', cat:'artifact', cost:5000, icon:'✦', stats:'+20 урона, +6 рег. маны', desc:'Сбрасывает кулдауны всех способностей.'},
+  {id:'octarine', name:'Octarine Core', ru:'Октарин', cat:'artifact', cost:4800, icon:'✦', stats:'+25 инты, +450 HP/MP', desc:'Снижает кулдауны, даёт вампиризм от магии.'},
+  {id:'aether', name:'Aether Lens', ru:'Эфирная Линза', cat:'artifact', cost:2275, icon:'✦', stats:'+300 маны, +2.5 рег.', desc:'Увеличивает радиус и урон способностей.'},
+  {id:'pike', name:'Hurricane Pike', ru:'Ураганное Копьё', cat:'artifact', cost:4450, icon:'✦', stats:'+20 ловкости, +15 силы', desc:'Толкает врага и себя, даёт бонус дальности.'},
+  {id:'linkens', name:"Linken's Sphere", ru:'Сфера Линкена', cat:'artifact', cost:4800, icon:'✦', stats:'+16 ко всем статам', desc:'Блокирует одно направленное заклинание.'},
+  {id:'glimmer', name:'Glimmer Cape', ru:'Мерцающий Плащ', cat:'artifact', cost:2150, icon:'✦', stats:'+15% сопр. магии', desc:'Невидимость и сопротивление магии союзнику.'},
+
+  {id:'treads', name:'Power Treads', ru:'Треды', cat:'boots', cost:1400, icon:'👢', stats:'+45 скорости, +25 AS', desc:'Переключение атрибута. Базовая обувь керри.'},
+  {id:'phase', name:'Phase Boots', ru:'Фейзы', cat:'boots', cost:1500, icon:'👢', stats:'+45 скорости, +18 урона', desc:'Активный рывок и бонус брони.'},
+  {id:'arcane', name:'Arcane Boots', ru:'Арканы', cat:'boots', cost:1400, icon:'👢', stats:'+45 скорости, +250 маны', desc:'Восстанавливает ману себе и союзникам.'},
+  {id:'tranquil', name:'Tranquil Boots', ru:'Транквилы', cat:'boots', cost:925, icon:'👢', stats:'+70 скорости, +16 HP-рег', desc:'Быстрые ботинки для поддержки.'},
+
+  {id:'tango', name:'Tango', ru:'Танго', cat:'consumable', cost:90, icon:'🌿', stats:'—', desc:'Восстанавливает 115 HP за дерево.'},
+  {id:'clarity', name:'Clarity', ru:'Ясность', cat:'consumable', cost:50, icon:'🧪', stats:'—', desc:'Восстанавливает ману за 25 сек.'},
+  {id:'bottle', name:'Bottle', ru:'Бутылка', cat:'consumable', cost:675, icon:'🍶', stats:'—', desc:'Хранит руны и восстанавливает HP/MP.'},
+  {id:'ward', name:'Observer Ward', ru:'Обсервер', cat:'consumable', cost:0, icon:'👁', stats:'—', desc:'Даёт обзор местности на 6 минут.'},
+  {id:'smoke', name:'Smoke of Deceit', ru:'Дым', cat:'consumable', cost:80, icon:'💨', stats:'—', desc:'Невидимость для команды. Ганги.'}
+];
+
+/* ---------- БИЛДЫ ---------- */
+const BUILDS = [
+  {hero:'Anti-Mage', title:'Классика фарм-керри', role:'Pos 1',
+    order:['Battle Fury','Manta Style','Abyssal Blade','Butterfly','Satanic'],
+    timing:'BF 14-16 мин, Manta 20-22 мин, Abyssal 30 мин.',
+    skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5],
+    note:'Фармим до BF, потом сплит-пуш. Blink — на кнопке Q. Криппл-удар по маназависимым героям.'},
+  {hero:'Juggernaut', title:'Универсальный керри', role:'Pos 1',
+    order:['Phase Boots','Battle Fury','Manta Style','Abyssal Blade','Butterfly'],
+    timing:'BF 15 мин, Manta 22 мин, Abyssal 30 мин.',
+    skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5],
+    note:'Omnislash — главный сетап. Blade Fury спасает от магии. Хил-вард на кнопке E.'},
+  {hero:'Phantom Assassin', title:'Крит-убийца', role:'Pos 1',
+    order:['Phase Boots','Battle Fury','Desolator','Abyssal Blade','Butterfly'],
+    timing:'BF 15 мин, Deso 22 мин.',
+    skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5],
+    note:'Blur делает нас невидимыми на миникарте. Desolator пробивает танков. Криты — основа урона.'},
+  {hero:'Axe', title:'Инициатор-танк', role:'Pos 3',
+    order:['Vanguard','Blink Dagger','Blade Mail','Crimson Guard','Heart of Tarrasque'],
+    timing:'Blink 10-12 мин, Crimson 20 мин.',
+    skill:[2,1,3,3,3,4,3,1,1,2,4,1,2,2,5,4,5,5],
+    note:'Call — на кнопке. Blink → Call → Blade Mail → Culling Blade. Culling обнуляет кулдаун при убийстве.'},
+  {hero:'Crystal Maiden', title:'Поддержка-дизейблер', role:'Pos 5',
+    order:['Tranquil Boots','Magic Wand','Glimmer Cape','Force Staff',"Aghanim's Shard"],
+    timing:'Glimmer 8-10 мин, Force 14-16 мин.',
+    skill:[1,2,3,2,2,4,2,1,1,3,4,1,3,3,5,4,5,5],
+    note:'Аура маны — на всю команду. Frostbite — на кнопке W. Nova — сетап под ульту. Ульта требует BKB.'},
+  {hero:'Invoker', title:'Мидер-комбо', role:'Pos 2',
+    order:['Hand of Midas',"Aghanim's Scepter",'Octarine Core','Refresher Orb','Blink Dagger'],
+    timing:'Aghs 18-20 мин, Octarine 30 мин.',
+    skill:[2,2,2,1,1,1,3,3,3,2,2,1,1,3,3,5,5,5],
+    note:'Wex-Exort — приоритет на урон. Sun Strike — глобал. Chaos Meteor + Deafening Blast — комбо.'},
+  {hero:'Lina', title:'Нюкер-мидер', role:'Pos 2',
+    order:['Arcane Boots','Aether Lens',"Aghanim's Scepter",'Octarine Core','Black King Bar'],
+    timing:'Aether 10 мин, Aghs 18 мин.',
+    skill:[1,2,1,3,1,4,1,3,3,2,4,2,2,3,5,4,5,5],
+    note:'Fiery Soul — на кнопке E. Laguna — добивание. Light Strike — сетап под комбо с командой.'},
+  {hero:'Lion', title:'Поддержка-дизейблер', role:'Pos 5',
+    order:['Tranquil Boots','Magic Wand','Blink Dagger','Force Staff',"Aghanim's Shard"],
+    timing:'Blink 12-14 мин (поддержка).',
+    skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5],
+    note:'Blink → Hex → Earth Spike → Finger of Death. Убийство усиливает урон Finger.'},
+  {hero:'Magnus', title:'Инициатор-комбо', role:'Pos 3',
+    order:['Arcane Boots','Blink Dagger','Refresher Orb','Black King Bar',"Shiva's Guard"],
+    timing:'Blink 12 мин, Refresher 25 мин.',
+    skill:[1,3,1,3,1,4,1,3,3,2,4,2,2,2,5,4,5,5],
+    note:'Blink → RP → Skewer. Refresher даёт второй RP. Empower на керри.'},
+  {hero:'Pudge', title:'Инициатор-танк', role:'Pos 3',
+    order:['Soul Ring','Tranquil Boots','Blink Dagger',"Aghanim's Scepter",'Heart of Tarrasque'],
+    timing:'Blink 12 мин, Aghs 22 мин.',
+    skill:[1,3,3,2,3,4,3,1,1,2,4,1,2,2,5,4,5,5],
+    note:'Hook → Rot → Dismember. Aghs даёт второй крюк. Flesh Heap копит силу.'},
+  {hero:'Shadow Fiend', title:'Мидер-фарм', role:'Pos 2',
+    order:['Bottle','Power Treads','Black King Bar','Blink Dagger','Satanic'],
+    timing:'BKB 18 мин, Blink 22 мин.',
+    skill:[1,2,1,2,1,4,1,2,2,3,4,3,3,3,5,4,5,5],
+    note:'Три рейза — основа. Копим души на крипах. Requiem — сетап под Blink.'},
+  {hero:'Slark', title:'Керри-убийца', role:'Pos 1',
+    order:['Power Treads','Echo Sabre','Eye of Skadi','Silver Edge','Abyssal Blade'],
+    timing:'Echo 15 мин, Skadi 28 мин.',
+    skill:[2,1,3,3,3,4,3,2,2,1,4,2,1,1,5,4,5,5],
+    note:'Dark Pact снимает дебаффы. Essence Shift крадёт статы. Shadow Dance — спасение.'},
+  {hero:'Sniper', title:'Керри-дальник', role:'Pos 1',
+    order:['Power Treads','Maelstrom','Hurricane Pike','Manta Style','Satanic'],
+    timing:'Maelstrom 12 мин, Pike 22 мин.',
+    skill:[1,3,1,3,1,4,1,3,3,2,4,2,2,2,5,4,5,5],
+    note:'Держим дистанцию. Shrapnel — контроль зоны. Assassinate — добивание.'},
+  {hero:'Storm Spirit', title:'Мидер-убийца', role:'Pos 2',
+    order:['Bottle','Arcane Boots','Bloodstone','Black King Bar',"Shiva's Guard"],
+    timing:'Bloodstone 22 мин, BKB 28 мин.',
+    skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5],
+    note:'Ball Lightning — мобильность. Overload — на кнопке E. Bloodstone — реген маны.'},
+  {hero:'Sven', title:'Керри-инициатор', role:'Pos 1',
+    order:['Power Treads','Blink Dagger','Black King Bar','Echo Sabre','Daedalus'],
+    timing:'Blink 16 мин, BKB 22 мин.',
+    skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5],
+    note:'Blink → Storm Hammer → God\'s Strength → рубка. Cleave — на кнопке E.'},
+  {hero:'Tidehunter', title:'Инициатор-танк', role:'Pos 3',
+    order:['Arcane Boots','Blink Dagger','Refresher Orb',"Shiva's Guard",'Black King Bar'],
+    timing:'Blink 12 мин, Refresher 30 мин.',
+    skill:[2,1,3,3,3,4,3,2,2,1,4,2,1,1,5,4,5,5],
+    note:'Blink → Ravage. Kraken Shell снимает дебаффы. Refresher — двойное Ravage.'},
+  {hero:'Tiny', title:'Керри-нюкер', role:'Pos 2',
+    order:['Arcane Boots','Blink Dagger',"Aghanim's Scepter",'Echo Sabre','Black King Bar'],
+    timing:'Blink 14 мин, Aghs 22 мин.',
+    skill:[1,2,1,2,1,4,1,2,2,3,4,3,3,3,5,4,5,5],
+    note:'Blink → Toss → Avalanche. Tree Grab — клив. Grow — огромный урон.'},
+  {hero:'Ursa', title:'Керри-убийца', role:'Pos 1',
+    order:['Phase Boots','Blink Dagger','Diffusal Blade','Black King Bar','Satanic'],
+    timing:'Blink 12 мин, Diffusal 20 мин.',
+    skill:[2,3,3,3,3,4,1,2,2,1,4,1,1,2,5,4,5,5],
+    note:'Blink → Earthshock → Overpower → рубка. Fury Swipes рвёт броню.'},
+  {hero:'Vengeful Spirit', title:'Поддержка-инициатор', role:'Pos 5',
+    order:['Tranquil Boots','Magic Wand','Force Staff',"Aghanim's Scepter",'Glimmer Cape'],
+    timing:'Force 12 мин, Aghs 25 мин.',
+    skill:[1,2,1,3,1,4,1,2,2,3,4,2,3,3,5,4,5,5],
+    note:'Swap — спасение союзника или инициация. Wave of Terror — снижение брони.'},
+  {hero:'Zeus', title:'Мидер-нюкер', role:'Pos 2',
+    order:['Arcane Boots','Aether Lens',"Aghanim's Scepter",'Octarine Core','Bloodstone'],
+    timing:'Aether 10 мин, Aghs 20 мин.',
+    skill:[1,2,1,2,1,4,1,2,2,3,4,3,3,3,5,4,5,5],
+    note:'Глобал ульта. Lightning Bolt — обзор. Arc Lightning — фарм.'},
+  {hero:'Legion Commander', title:'Оффлейн-дуэлянт', role:'Pos 3',
+    order:['Phase Boots','Blink Dagger','Blade Mail','Black King Bar','Assault Cuirass'],
+    timing:'Blink 12 мин, Blade Mail 18 мин.',
+    skill:[1,3,1,2,1,4,1,3,3,2,4,2,2,3,5,4,5,5],
+    note:'Blink → Duel → Blade Mail. Press the Attack снимает дебаффы. Победа в дуэли = +урон навсегда.'}
+];
+
+/* ---------- ПАТЧИ ---------- */
+const PATCHES = [
+  { ver:'7.36', date:'2024-06-05', title:'Восход Аганима',
+    changes:[
+      {tag:'new', text:'Добавлены Facet-модификаторы для всех героев. У каждого героя — выбор из двух вариантов.'},
+      {tag:'new', text:'Aghanim\'s Shard теперь даёт Facet-улучшение, а не отдельную способность.'},
+      {tag:'buff', text:'Anti-Mage: Blink теперь имеет радиус 1200 (было 1150).'},
+      {tag:'buff', text:'Axe: Culling Blade теперь обнуляет кулдаун при убийстве крипа (было только героя).'},
+      {tag:'nerf', text:'Invoker: Sun Strike урон снижен на 10% на всех уровнях.'},
+      {tag:'nerf', text:'Crystal Maiden: Arcane Aura реген снижен с 1.2 до 1.0 маны/сек.'},
+      {tag:'fix', text:'Исправлен баг, при котором Rubick мог украсть Facet-способность.'},
+      {tag:'fix', text:'Исправлено отображение талантов у Morphling.'}
+    ]},
+  { ver:'7.35d', date:'2024-04-18', title:'Калибровка баланса',
+    changes:[
+      {tag:'buff', text:'Sven: God\'s Strength бонус урона увеличен с 100% до 120%.'},
+      {tag:'buff', text:'Tidehunter: Kraken Shell теперь снимает дебаффы каждые 5 сек (было 6).'},
+      {tag:'nerf', text:'Sniper: Take Aim дальность снижена на 50 на всех уровнях.'},
+      {tag:'nerf', text:'Phantom Assassin: Coup de Grace шанс крита снижен с 15% до 12%.'},
+      {tag:'remove', text:'Удалена возможность стакать Observer Ward в один слот.'},
+      {tag:'fix', text:'Исправлено зависание при использовании Refresher Orb на Legion Commander.'}
+    ]},
+  { ver:'7.35c', date:'2024-03-12', title:'Кровь и золото',
+    changes:[
+      {tag:'new', text:'Добавлен новый нейтральный предмет: «Bloodstone Shard» — восстанавливает HP при убийстве.'},
+      {tag:'buff', text:'Juggernaut: Blade Fury урон увеличен на 10% на всех уровнях.'},
+      {tag:'buff', text:'Lina: Fiery Soul теперь даёт +5 скорости атаки за стак (было +3).'},
+      {tag:'nerf', text:'Storm Spirit: Ball Lightning стоимость маны увеличена на 5%.'},
+      {tag:'fix', text:'Исправлен баг с невидимостью Slark при использовании Shadow Blade.'}
+    ]},
+  { ver:'7.35b', date:'2024-02-01', title:'Тени Древних',
+    changes:[
+      {tag:'buff', text:'Pudge: Meat Hook теперь наносит чистый урон (было магический).'},
+      {tag:'buff', text:'Shadow Fiend: Requiem of Souls замедление увеличено на 10%.'},
+      {tag:'nerf', text:'Magnus: Reverse Polarity радиус снижен с 410 до 380.'},
+      {tag:'remove', text:'Удалён старый Aghanim\'s Scepter у Techies — заменён на новый.'},
+      {tag:'fix', text:'Исправлено отображение урона у Zeus Thundergod\'s Wrath.'}
+    ]},
+  { ver:'7.35', date:'2023-12-15', title:'Яма открывается',
+    changes:[
+      {tag:'new', text:'Новая карта: изменены позиции рун и кемпов.'},
+      {tag:'new', text:'Добавлены новые нейтральные предметы: 4 тира.'},
+      {tag:'buff', text:'Ursa: Fury Swipes урон за стак увеличен с 15 до 18.'},
+      {tag:'nerf', text:'Anti-Mage: Mana Break сжигание маны снижено с 40 до 35.'},
+      {tag:'fix', text:'Исправлен краш игры при массовом использовании иллюзий.'}
+    ]}
+];
+
+/* ---------- МЕХАНИКИ ---------- */
+const MECHANICS = [
+  {t:'Стаки (Stacks)', d:'Каждый кемп можно стакать раз в минуту: атакуй крипов и отойди. Стак = дополнительный набор крипов. Стакать нужно на 0:55, 1:55, 2:55 и т.д.'},
+  {t:'Пулл (Pull)', d:'Стягивание крипов к своему кемпу для контроля волны. Делается на 0:15, 1:15, 2:15 — атакуй крипов и уведи их к своему лесу.'},
+  {t:'Ластхит (Last Hit)', d:'Добивание крипа. Основа фарма. Практикуй тайминг атаки — у каждого героя своя скорость атаки.'},
+  {t:'Денай (Deny)', d:'Убийство своего крипа до того, как его добьёт враг. Лишает врага золота и опыта.'},
+  {t:'Руны (Runes)', d:'Появляются на 2:00, 4:00, 6:00 и т.д. Bounty — золото, Power — урон, Regen — HP/MP, Haste — скорость, Illusion — иллюзии, Invis — невидимость.'},
+  {t:'Рошан (Roshan)', d:'Живёт в верхней яме. Убийство даёт Aegis (респавн). Респавн Рошана: 8-11 минут.'},
+  {t:'Аганим (Aghanim)', d:'Aghanim\'s Scepter (4200) усиливает ультимейт. Aghanim\'s Shard (1400) даёт новую способность.'},
+  {t:'Таланты (Talents)', d:'На уровнях 10, 15, 20, 25 — выбор одного из двух талантов. Меняют геймплей.'},
+  {t:'BKB-тайминги', d:'Black King Bar даёт иммунитет к магии. Каждое использование снижает длительность на 1 сек (мин. 5 сек).'},
+  {t:'Смоук (Smoke)', d:'Невидимость для команды. Используется для гангов и контроля карты.'},
+  {t:'Вижн (Vision)', d:'Обзор карты. Варды, сканы, sentry — основа контроля.'},
+  {t:'Рошан-контроль', d:'Aegis, Cheese, Aghanim\'s Shard — дропы с Рошана. Контроль Рошана = победа в лейте.'},
+  {t:'Хайграунд (Highground)', d:'Штурм базы. Требует BKB, вижн и сетап. Ошибка = потеря игры.'},
+  {t:'Сплит-пуш (Split Push)', d:'Раздельный пуш линий. Anti-Mage, Nature\'s Prophet, Tinker — мастера сплита.'},
+  {t:'Ганк (Gank)', d:'Внезапное убийство врага. Требует смоука, вижна и координации.'},
+  {t:'Криппл (Cripple)', d:'Герой, который ломает игру врагу: Anti-Mage против маназависимых, Silencer против кастеров.'},
+  {t:'Тайминг (Timing)', d:'Момент силы героя. У Sven — Blink+BKB, у Anti-Mage — BF+Manta, у Invoker — Aghs+Octarine.'},
+  {t:'Дизейбл (Disable)', d:'Стан, хекс, рут. Основа убийства. Без дизейбла — нет килла.'},
+  {t:'Сейв (Save)', d:'Спасение союзника: Glimmer, Force, Aegis, Oracle ult. Сейв = +1 жизнь команде.'},
+  {t:'Пуш (Push)', d:'Разрушение вышек и базы. Требует крипов, героев-пушеров и вижна.'}
+];
+
+/* ---------- ГЛОССАРИЙ ---------- */
+const GLOSSARY = [
+  {t:'Аганим', d:'Aghanim\'s Scepter — предмет, усиливающий ультимейт.'},
+  {t:'Буст', d:'Усиление героя предметами или бафами.'},
+  {t:'Ганк', d:'Внезапное нападение на врага.'},
+  {t:'Харрасс', d:'Постоянное давление на врага (атаки, способности).'},
+  {t:'Криппл', d:'Герой, ломающий игру врагу.'},
+  {t:'Лейт', d:'Поздняя стадия игры.'},
+  {t:'Мид', d:'Центральная линия.'},
+  {t:'Оффлейн', d:'Сложная линия (3 позиция).'},
+  {t:'Саппорт', d:'Поддержка (4-5 позиция).'},
+  {t:'Керри', d:'Основной урон (1 позиция).'},
+  {t:'Рошан', d:'Босс, дающий Aegis.'},
+  {t:'Смоук', d:'Дым невидимости для гангов.'},
+  {t:'Сплит-пуш', d:'Раздельный пуш линий.'},
+  {t:'Тайминг', d:'Момент силы героя.'},
+  {t:'Фарм', d:'Добыча золота и опыта.'},
+  {t:'Хайграунд', d:'Штурм базы.'},
+  {t:'Дизейбл', d:'Стан, хекс, рут.'},
+  {t:'Сейв', d:'Спасение союзника.'},
+  {t:'Пуш', d:'Разрушение зданий.'},
+  {t:'BKB', d:'Black King Bar — иммунитет к магии.'},
+  {t:'Aegis', d:'Второй шанс после смерти.'},
+  {t:'Facet', d:'Модификатор героя (7.36+).'},
+  {t:'Талант', d:'Усиление на 10/15/20/25 уровнях.'},
+  {t:'Стакать', d:'Накопление крипов в кемпе.'},
+  {t:'Пулить', d:'Стягивание крипов к своему кемпу.'}
+];
+
+/* ---------- ЛЕЙНЫ ---------- */
+const LANES = [
+  {n:'1', role:'Керри (Carry)', desc:'Фарм, фарм, фарм. Твоя задача — набрать предметы и выйти в лейт. Не умирай зря.'},
+  {n:'2', role:'Мидер (Mid)', desc:'Центр карты. Ротации, руны, контроль темпа. Самая сложная и влиятельная роль.'},
+  {n:'3', role:'Оффлейн (Offlane)', desc:'Сложная линия. Танк, инициатор. Твоя задача — выжить и мешать врагу фармить.'},
+  {n:'4', role:'Роумер (Soft Support)', desc:'Помогает оффлейну, ротации, контроль карты. Ганги и смоуки — твой хлеб.'},
+  {n:'5', role:'Хард Саппорт (Hard Support)', desc:'Варды, сейвы, реген. Ты — глаза и руки команды. Без тебя керри умрёт.'}
+];
+
+/* ---------- ТИР-ЛИСТ ---------- */
+const TIER_DEFAULT = {
+  S: ['Anti-Mage','Invoker','Magnus','Pudge'],
+  A: ['Juggernaut','Phantom Assassin','Storm Spirit','Tidehunter'],
+  B: ['Sven','Lina','Lion','Zeus','Shadow Fiend'],
+  C: ['Crystal Maiden','Axe','Sniper','Tiny'],
+  D: ['Slark','Ursa','Vengeful Spirit','Legion Commander']
+};
+
+/* ---------- ВИКТОРИНА ---------- */
+const QUIZ = [
+  {q:'Какой предмет даёт иммунитет к магии?', a:['Black King Bar','Satanic','Eye of Skadi','Butterfly'], c:0},
+  {q:'Кто из героев крадёт атрибуты атаками?', a:['Slark','Anti-Mage','Phantom Assassin','Ursa'], c:0},
+  {q:'Сколько стоит Blink Dagger?', a:['2250','1400','4200','5900'], c:0},
+  {q:'Кто из героев может украсть заклинание?', a:['Rubick','Invoker','Lion','Zeus'], c:0},
+  {q:'Какой предмет даёт крит 30%?', a:['Daedalus','Butterfly','MKB','Desolator'], c:0},
+  {q:'Кто из героев имеет ультимейт-дуэль?', a:['Legion Commander','Axe','Pudge','Sven'], c:0},
+  {q:'Сколько стоит Aghanim\'s Shard?', a:['1400','4200','2250','5000'], c:0},
+  {q:'Какой герой имеет глобальную ульту?', a:['Zeus','Sniper','Lina','Lion'], c:0},
+  {q:'Кто из героев имеет способность Blink?', a:['Anti-Mage','Sven','Axe','Tidehunter'], c:0},
+  {q:'Какой предмет снимает дебаффы?', a:['Manta Style','Butterfly','Desolator','MKB'], c:0},
+  {q:'Кто из героев копит силу за убийства?', a:['Pudge','Axe','Sven','Tiny'], c:0},
+  {q:'Сколько стоит Refresher Orb?', a:['5000','4200','4700','5900'], c:0},
+  {q:'Кто из героев имеет ауру маны?', a:['Crystal Maiden','Lina','Lion','Zeus'], c:0},
+  {q:'Какой предмет даёт невидимость?', a:['Silver Edge','Blink Dagger','Aether Lens','Force Staff'], c:0},
+  {q:'Кто из героев имеет ультимейт-шторм?', a:['Crystal Maiden','Lina','Zeus','Storm Spirit'], c:0},
+  {q:'Какой предмет даёт уклонение?', a:['Butterfly','Manta Style','Satanic','Skadi'], c:0},
+  {q:'Кто из героев имеет крюк?', a:['Pudge','Axe','Sven','Tiny'], c:0},
+  {q:'Сколько стоит Battle Fury?', a:['4100','2950','4700','5000'], c:0},
+  {q:'Кто из героев имеет критический удар?', a:['Phantom Assassin','Anti-Mage','Slark','Ursa'], c:0},
+  {q:'Какой предмет даёт клив-урон?', a:['Battle Fury','Desolator','MKB','Daedalus'], c:0}
+];
+
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const STORE = {
+  ach: JSON.parse(localStorage.getItem('d2h_ach') || '{}'),
+  fav: JSON.parse(localStorage.getItem('d2h_fav') || '[]'),
+  best: parseInt(localStorage.getItem('d2h_best') || '0', 10)
+};
+function save(){ 
+  localStorage.setItem('d2h_ach', JSON.stringify(STORE.ach));
+  localStorage.setItem('d2h_fav', JSON.stringify(STORE.fav));
+  localStorage.setItem('d2h_best', STORE.best);
+  updateStats();
+}
+function updateStats(){
+  document.getElementById('statAch').textContent = Object.keys(STORE.ach).length;
+  document.getElementById('statFav').textContent = STORE.fav.length;
+  document.getElementById('statBest').textContent = STORE.best;
+}
+
+/* ---------- КУРСОР + ИСКРЫ ---------- */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
+  ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+});
+const fx = document.getElementById('fx');
+const fxc = fx.getContext('2d');
+let parts = [];
+function resize(){ fx.width = innerWidth; fx.height = innerHeight; }
+addEventListener('resize', resize); resize();
+function spark(x, y){
+  for(let i=0;i<14;i++) parts.push({
+    x, y, vx:(Math.random()-.5)*6, vy:(Math.random()-.5)*6,
+    life:1, color: Math.random()>.5 ? '201,162,39' : '194,43,43'
+  });
+}
+function tickFx(){
+  fxc.clearRect(0,0,fx.width,fx.height);
+  parts = parts.filter(p => p.life > 0);
+  parts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life -= 0.025; p.vy += 0.08;
+    fxc.beginPath();
+    fxc.arc(p.x, p.y, 2.2, 0, Math.PI*2);
+    fxc.fillStyle = `rgba(${p.color},${p.life})`;
+    fxc.fill();
+  });
+  requestAnimationFrame(tickFx);
+}
+tickFx();
+
+/* ---------- TOAST ---------- */
+function toast(title, msg, blood=false){
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast' + (blood ? ' blood' : '');
+  el.innerHTML = `<div class="t-title">${title}</div><div class="t-msg">${msg}</div>`;
+  box.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 300); }, 3200);
+}
+
+/* ---------- ACHIEVEMENTS ---------- */
+function unlock(id){
+  if(!STORE.ach[id]){
+    STORE.ach[id] = true;
+    save();
+    const a = ACHIEVEMENTS.find(x => x.id === id);
+    if(a) toast('★ Достижение разблокировано', a.name, false);
+  }
+}
+
+/* ---------- ROUTER ---------- */
+const routes = {};
+function route(id, fn){ routes[id] = fn; }
+function navigate(id){
+  if(location.hash !== '#/' + id) location.hash = '#/' + id;
+  else render(id);
+}
+function render(id){
+  if(!routes[id]) id = 'hub';
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.id === id);
+  });
+  const navItem = NAV.find(n => n.id === id);
+  document.getElementById('topTitle').textContent = navItem ? navItem.label.toUpperCase() : 'HELPER';
+  const screen = document.getElementById('screen');
+  screen.classList.remove('enter');
+  void screen.offsetWidth;
+  screen.innerHTML = routes[id]();
+  screen.classList.add('enter');
+  unlock(id);
+  screen.querySelectorAll('.spark').forEach(b => {
+    b.addEventListener('click', e => spark(e.clientX, e.clientY));
+  });
+  if(id === 'heroes') initHeroesScreen();
+  if(id === 'items') initItemsScreen();
+  if(id === 'training') initTraining();
+  if(id === 'tierlist') initTierlist();
+  screen.scrollTop = 0;
+}
+addEventListener('hashchange', () => {
+  const id = location.hash.replace('#/','') || 'hub';
+  render(id);
+});
+
+/* ============================================================
+   RENDER: HUB
+   ============================================================ */
+route('hub', () => `
+  <div class="hub-hero">
+    <div class="rune-bg">ᛟ</div>
+    <h1>ДОБРО ПОЖАЛОВАТЬ <span>В ЯМУ</span></h1>
+    <p>Архив Древних загружен. Твой ранг — не приговор. Кровь за золото, золото за кровь. Выбирай отсек и работай.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn spark" onclick="navigate('heroes')">⚔ К героям</button>
+      <button class="btn blood spark" onclick="navigate('training')">◎ Тренировка</button>
+      <button class="btn ghost spark" onclick="navigate('patches')">✉ Патчи 7.36</button>
+    </div>
+  </div>
+
+  <div class="hub-grid">
+    <div>
+      <h3 class="section-title">Порталы</h3>
+      <div class="portals">
+        ${NAV.filter(n => n.id !== 'hub').map(n => `
+          <button class="portal spark" onclick="navigate('${n.id}')">
+            <span class="p-icon">${n.icon}</span>
+            <span class="p-label">${n.label}</span>
+            <span class="p-desc">${getPortalDesc(n.id)}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="hub-side">
+      <div class="panel side-panel">
+        <h3>Прогресс Архива</h3>
+        ${progressRows()}
+      </div>
+      <div class="panel side-panel">
+        <h3>Сводка</h3>
+        <div class="bar-row">
+          <div class="bl"><span>Героев в архиве</span><b>${HEROES.length}</b></div>
+          <div class="bar"><i style="width:100%"></i></div>
+        </div>
+        <div class="bar-row">
+          <div class="bl"><span>Предметов</span><b>${ITEMS.length}</b></div>
+          <div class="bar"><i style="width:100%"></i></div>
+        </div>
+        <div class="bar-row">
+          <div class="bl"><span>Билдов</span><b>${BUILDS.length}</b></div>
+          <div class="bar"><i style="width:100%"></i></div>
+        </div>
+        <div class="bar-row">
+          <div class="bl"><span>Патчей</span><b>${PATCHES.length}</b></div>
+          <div class="bar"><i style="width:100%"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      ${[
+        '<b>7.36</b> — Facet-модификаторы для всех героев',
+        '<b>7.35d</b> — Sven бафф, Sniper нерф',
+        '<b>7.35c</b> — новый нейтральный Bloodstone Shard',
+        '<b>7.35b</b> — Pudge Meat Hook = чистый урон',
+        '<b>7.35</b> — Яма открывается: новая карта',
+        '⚔ Кровь за золото ⚔',
+        '<b>7.36</b> — Facet-модификаторы для всех героев',
+        '<b>7.35d</b> — Sven бафф, Sniper нерф',
+        '<b>7.35c</b> — новый нейтральный Bloodstone Shard',
+        '<b>7.35b</b> — Pudge Meat Hook = чистый урон',
+        '<b>7.35</b> — Яма открывается: новая карта',
+        '⚔ Кровь за золото ⚔'
+      ].map(s => `<span>${s}</span>`).join('')}
+    </div>
+  </div>
+`);
+
+function getPortalDesc(id){
+  const map = {
+    heroes:'40 бойцов Архива', items:'Арсенал и крафт', builds:'Сборки по таймингам',
+    patches:'Хроники обновлений', mechanics:'Стаки, руны, Рошан', counters:'Кого давит кого',
+    lanes:'Позиции 1–5', training:'Ластхит и викторина', tierlist:'Сила меты',
+    profile:'Достижения', glossary:'Сленг Ямы'
+  };
+  return map[id] || '';
+}
+function progressRows(){
+  const arr = [
+    ['Герои', Object.keys(STORE.ach).filter(k=>['heroes'].includes(k)).length, 1],
+    ['Предметы', Object.keys(STORE.ach).filter(k=>['items'].includes(k)).length, 1],
+    ['Билды', Object.keys(STORE.ach).filter(k=>['builds'].includes(k)).length, 1],
+    ['Механики', Object.keys(STORE.ach).filter(k=>['mechanics'].includes(k)).length, 1],
+    ['Патчи', Object.keys(STORE.ach).filter(k=>['patches'].includes(k)).length, 1],
+  ];
+  return arr.map(([l,v,m]) => {
+    const p = v>=m ? 100 : v/m*100;
+    return `<div class="bar-row">
+      <div class="bl"><span>${l}</span><b>${v>=m?'✓':'—'}</b></div>
+      <div class="bar"><i style="width:${p}%"></i></div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   RENDER: HEROES
+   ============================================================ */
+route('heroes', () => `
+  <h3 class="section-title">Герои Архива</h3>
+  <p class="section-sub">${HEROES.length} бойцов. Выбери своего — узнай лор, скиллы, контрпики.</p>
+  <div class="toolbar">
+    <div class="search-wrap"><input id="heroSearch" placeholder="Поиск героя..."></div>
+    <div class="filter-group" data-f="attr">
+      <button class="fbtn on" data-v="all">Все</button>
+      <button class="fbtn" data-v="strength">Сила</button>
+      <button class="fbtn" data-v="agility">Ловкость</button>
+      <button class="fbtn" data-v="intelligence">Интеллект</button>
+    </div>
+  </div>
+  <div class="hero-grid" id="heroGrid"></div>
+`);
+function initHeroesScreen(){
+  const grid = document.getElementById('heroGrid');
+  const search = document.getElementById('heroSearch');
+  let attr = 'all';
+  const draw = () => {
+    const q = (search.value || '').toLowerCase();
+    const list = HEROES.filter(h => {
+      if(attr !== 'all' && h.attr !== attr) return false;
+      if(q && !(h.name.toLowerCase().includes(q) || h.ru.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    grid.innerHTML = list.map(h => {
+      const A = ATTRS[h.attr];
+      const isFav = STORE.fav.includes(h.id);
+      return `
+      <div class="hero-card" data-hero="${h.id}">
+        <div class="avatar" style="background:${A.grad}">${h.ru.slice(0,2).toUpperCase()}</div>
+        <button class="fav-btn ${isFav?'on':''}" data-fav="${h.id}">${isFav?'♥':'♡'}</button>
+        <div class="body">
+          <div class="hname">${h.name}</div>
+          <div class="hru">${h.ru}</div>
+          <div class="tags">
+            <span class="chip" style="color:${A.color}">${A.name}</span>
+            <span class="chip">${h.roles[0]}</span>
+          </div>
+        </div>
+        <div class="diff-dots">
+          ${[1,2,3].map(i => `<i class="${i<=h.diff?'on':''}"></i>`).join('')}
+        </div>
+      </div>`;
+    }).join('') || '<p style="color:#7a6a52">Ничего не найдено. Архив молчит.</p>';
+    grid.querySelectorAll('.hero-card').forEach(c => {
+      c.addEventListener('click', e => {
+        if(e.target.closest('.fav-btn')) return;
+        openHero(c.dataset.hero);
+      });
+    });
+    grid.querySelectorAll('.fav-btn').forEach(b => {
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        const id = b.dataset.fav;
+        if(STORE.fav.includes(id)){ STORE.fav = STORE.fav.filter(x=>x!==id); toast('Запись удалена', 'Герой вычеркнут из избранного', true); }
+        else { STORE.fav.push(id); toast('Запись добавлена в журнал', 'Герой в избранном', false); }
+        save(); draw();
+      });
+    });
+  };
+  search.addEventListener('input', draw);
+  document.querySelectorAll('[data-f="attr"] .fbtn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-f="attr"] .fbtn').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); attr = b.dataset.v; draw();
+    });
+  });
+  draw();
+}
+
+function openHero(id){
+  const h = HEROES.find(x => x.id === id); if(!h) return;
+  const A = ATTRS[h.attr];
+  const isFav = STORE.fav.includes(h.id);
+  const b = h.build;
+  openModal(`
+    <div class="modal-head">
+      <div>
+        <h2>${h.name}</h2>
+        <div class="mh-sub">${h.ru} · ${A.name} · ${h.roles.join(' / ')}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-grid">
+        <div class="m-block">
+          <h4>Лор</h4>
+          <p>${h.lore}</p>
+        </div>
+        <div class="m-block">
+          <h4>Характеристики</h4>
+          <p><b style="color:${A.color}">${A.name}</b></p>
+          <p>Роли: ${h.roles.join(', ')}</p>
+          <p>Сложность: ${'★'.repeat(h.diff)}${'☆'.repeat(3-h.diff)}</p>
+          <div class="tag-list">
+            <button class="btn ghost spark" onclick="toggleFav('${h.id}')">${isFav?'♥ В избранном':'♡ В избранное'}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-block" style="margin-top:16px;">
+        <h4>Способности</h4>
+        ${h.ab.map((a,i) => `
+          <div class="ability">
+            <div class="ab-ico">${['Q','W','E','R'][i]}</div>
+            <div>
+              <div class="ab-name">${a.n}</div>
+              <div class="ab-desc">${a.d}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="m-grid" style="margin-top:16px;">
+        <div class="m-block">
+          <h4>Контрит</h4>
+          <div class="tag-list">${h.ctr.map(x=>`<span class="chip green">${x}</span>`).join('')}</div>
+        </div>
+        <div class="m-block">
+          <h4>Синергии</h4>
+          <div class="tag-list">${h.syn.map(x=>`<span class="chip gold">${x}</span>`).join('')}</div>
+        </div>
+      </div>
+
+      <div class="m-block" style="margin-top:16px;">
+        <h4>Рекомендуемые предметы</h4>
+        <div class="tag-list">${h.it.map(x=>`<span class="chip">${x}</span>`).join('')}</div>
+      </div>
+
+      <div class="m-block" style="margin-top:16px;">
+        <h4>Сборка (Dotabuff-style)</h4>
+        <div class="build-order">
+          ${b.order.map((x,i)=>`<span class="bo-item"><b>${i+1}.</b> ${x}</span>`).join('')}
+        </div>
+        <div class="build-timing">${b.timing}</div>
+        <div style="margin-top:10px;">
+          <div style="font-size:11px;color:#7a6a52;letter-spacing:2px;margin-bottom:6px;">СКИЛЛ-ОРДЕР</div>
+          <div class="skill-order">
+            ${b.skill.map(s => {
+              const cls = s===1?'q':s===2?'w':s===3?'e':s===4?'r':s===5?'t':'';
+              const map = {1:'Q',2:'W',3:'E',4:'R',5:'T'};
+              return `<span class="so-cell ${cls}">${map[s]||s}</span>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+/* ============================================================
+   RENDER: ITEMS
+   ============================================================ */
+route('items', () => `
+  <h3 class="section-title">Арсенал</h3>
+  <p class="section-sub">${ITEMS.length} предметов. Знание арсенала — половина победы.</p>
+  <div class="toolbar">
+    <div class="search-wrap"><input id="itemSearch" placeholder="Поиск предмета..."></div>
+    <div class="filter-group" data-f="cat">
+      <button class="fbtn on" data-v="all">Все</button>
+      ${Object.entries(ITEM_CATS).map(([k,v])=>`<button class="fbtn" data-v="${k}">${v}</button>`).join('')}
+    </div>
+  </div>
+  <div class="item-grid" id="itemGrid"></div>
+`);
+function initItemsScreen(){
+  const grid = document.getElementById('itemGrid');
+  const search = document.getElementById('itemSearch');
+  let cat = 'all';
+  const draw = () => {
+    const q = (search.value || '').toLowerCase();
+    const list = ITEMS.filter(i => {
+      if(cat !== 'all' && i.cat !== cat) return false;
+      if(q && !(i.name.toLowerCase().includes(q) || i.ru.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    grid.innerHTML = list.map(i => `
+      <div class="item-card" onclick="openItem('${i.id}')">
+        <div class="item-ico">${i.icon}</div>
+        <div style="min-width:0">
+          <div class="iname">${i.name}</div>
+          <div class="icost">${i.cost} золота</div>
+          <div class="istat">${i.stats}</div>
+        </div>
+      </div>
+    `).join('') || '<p style="color:#7a6a52">Арсенал пуст по этому фильтру.</p>';
+  };
+  search.addEventListener('input', draw);
+  document.querySelectorAll('[data-f="cat"] .fbtn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-f="cat"] .fbtn').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); cat = b.dataset.v; draw();
+    });
+  });
+  draw();
+}
+function openItem(id){
+  const i = ITEMS.find(x => x.id === id); if(!i) return;
+  openModal(`
+    <div class="modal-head">
+      <div>
+        <h2>${i.name}</h2>
+        <div class="mh-sub">${i.ru} · ${ITEM_CATS[i.cat]}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="m-grid">
+        <div class="m-block">
+          <h4>Стоимость</h4>
+          <p style="color:var(--gold-l);font-size:18px;font-family:var(--font-title);">${i.cost} 🪙</p>
+        </div>
+        <div class="m-block">
+          <h4>Характеристики</h4>
+          <p>${i.stats}</p>
+        </div>
+      </div>
+      <div class="m-block" style="margin-top:16px;">
+        <h4>Описание</h4>
+        <p>${i.desc}</p>
+      </div>
+    </div>
+  `);
+}
+
+/* ============================================================
+   RENDER: BUILDS
+   ============================================================ */
+route('builds', () => `
+  <h3 class="section-title">Билды</h3>
+  <p class="section-sub">Сборки по таймингам. Dotabuff-style. Учись у лучших — не изобретай колесо.</p>
+  <div class="build-list">
+    ${BUILDS.map(b => `
+      <div class="build-card">
+        <div class="build-head">
+          <h4>${b.hero}</h4>
+          <span class="chip gold">${b.role}</span>
+          <span class="chip">${b.title}</span>
+        </div>
+        <div class="build-order">
+          ${b.order.map((x,i)=>`<span class="bo-item"><b>${i+1}.</b> ${x}</span>`).join('')}
+        </div>
+        <div class="build-timing">⏱ ${b.timing}</div>
+        <div class="build-note">${b.note}</div>
+        <div style="margin-top:10px;">
+          <div style="font-size:10.5px;color:#7a6a52;letter-spacing:2px;margin-bottom:6px;">СКИЛЛ-ОРДЕР</div>
+          <div class="skill-order">
+            ${b.skill.map(s => {
+              const cls = s===1?'q':s===2?'w':s===3?'e':s===4?'r':s===5?'t':'';
+              const map = {1:'Q',2:'W',3:'E',4:'R',5:'T'};
+              return `<span class="so-cell ${cls}">${map[s]||s}</span>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+`);
+
+/* ============================================================
+   RENDER: PATCHES
+   ============================================================ */
+route('patches', () => `
+  <h3 class="section-title">Хроники Патчей</h3>
+  <p class="section-sub">Что фиксили, убирали, добавляли. Архив обновлений Ямы.</p>
+  <div class="patch-tabs">
+    ${PATCHES.map((p,i) => `<button class="fbtn ${i===0?'on':''}" onclick="scrollToPatch('${p.ver}')">${p.ver}</button>`).join('')}
+  </div>
+  <div id="patchList">
+    ${PATCHES.map(p => `
+      <div class="patch-card" id="patch-${p.ver}">
+        <div class="patch-head">
+          <span class="patch-ver">${p.ver}</span>
+          <span class="patch-date">${p.date}</span>
+          <span class="chip blood">${p.title}</span>
+        </div>
+        ${p.changes.map(c => {
+          const cls = 'pc-' + (c.tag === 'buff' ? 'buff' : c.tag === 'nerf' ? 'nerf' : c.tag === 'new' ? 'new' : c.tag === 'remove' ? 'remove' : 'fix');
+          const label = {buff:'БАФФ', nerf:'НЕРФ', new:'НОВОЕ', fix:'ФИКС', remove:'УДАЛЕНО'}[c.tag] || c.tag.toUpperCase();
+          return `<div class="patch-change">
+            <span class="pc-tag ${cls}">${label}</span>
+            <span>${c.text}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    `).join('')}
+  </div>
+`);
+function scrollToPatch(ver){
+  const el = document.getElementById('patch-'+ver);
+  if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ============================================================
+   RENDER: MECHANICS
+   ============================================================ */
+route('mechanics', () => `
+  <h3 class="section-title">Механики</h3>
+  <p class="section-sub">Знание механик — преимущество до первого крипа.</p>
+  <div class="card-grid">
+    ${MECHANICS.map(m => `
+      <div class="info-card">
+        <h4>${m.t}</h4>
+        <p>${m.d}</p>
+      </div>
+    `).join('')}
+  </div>
+`);
+
+/* ============================================================
+   RENDER: COUNTERS
+   ============================================================ */
+route('counters', () => `
+  <h3 class="section-title">Контрпики</h3>
+  <p class="section-sub">Кого давит кого. Знай своего врага.</p>
+  <div class="table-wrap">
+    <table class="ctable">
+      <thead><tr><th>Герой</th><th>Контрит</th><th>Контрит его</th></tr></thead>
+      <tbody>
+        ${HEROES.slice(0, 16).map(h => `
+          <tr>
+            <td>${h.name}</td>
+            <td>${h.ctr.map(x=>`<span class="chip green">${x}</span>`).join(' ')}</td>
+            <td>${HEROES.filter(x=>x.ctr.includes(h.ru) || x.ctr.includes(h.name)).slice(0,3).map(x=>`<span class="chip blood">${x.name}</span>`).join(' ') || '—'}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  </div>
+`);
+
+/* ============================================================
+   RENDER: LANES
+   ============================================================ */
+route('lanes', () => `
+  <h3 class="section-title">Лейны и Позиции</h3>
+  <p class="section-sub">Пять ролей. Пять путей. Один результат.</p>
+  <div class="lane-row">
+    ${LANES.map(l => `
+      <div class="lane-card">
+        <div class="lnum">${l.n}</div>
+        <h4>${l.role}</h4>
+        <p>${l.desc}</p>
+      </div>
+    `).join('')}
+  </div>
+`);
+
+/* ============================================================
+   RENDER: TRAINING
+   ============================================================ */
+route('training', () => `
+  <h3 class="section-title">Тренировка</h3>
+  <p class="section-sub">Викторина по Dota. Набери очки — докажи, что ты не в Яме случайно.</p>
+  <div class="train-wrap">
+    <div class="train-box" id="trainBox"></div>
+    <div class="panel side-panel">
+      <h3>Твой рекорд</h3>
+      <div class="bar-row">
+        <div class="bl"><span>Лучший счёт</span><b id="bestScore">${STORE.best}</b></div>
+      </div>
+      <p style="font-size:12px;color:#7a6a52;line-height:1.5;margin-top:12px;">20 вопросов. За правильный ответ +1. Ошибся — кровь на клинке.</p>
+      <button class="btn blood spark" onclick="initTraining()" style="margin-top:14px;width:100%;">⟳ Начать заново</button>
+    </div>
+  </div>
+`);
+let quizState = null;
+function initTraining(){
+  const box = document.getElementById('trainBox');
+  if(!box) return;
+  const qs = [...QUIZ].sort(() => Math.random() - 0.5);
+  quizState = { qs, i:0, score:0, answered:false };
+  renderQuiz();
+}
+function renderQuiz(){
+  const box = document.getElementById('trainBox');
+  if(!box || !quizState) return;
+  if(quizState.i >= quizState.qs.length){
+    if(quizState.score > STORE.best){ STORE.best = quizState.score; save(); }
+    box.innerHTML = `
+      <div style="text-align:center;padding:40px 0;">
+        <div style="font-family:var(--font-title);font-size:52px;color:var(--gold-l);text-shadow:var(--glow-gold);">${quizState.score}/${quizState.qs.length}</div>
+        <p style="color:var(--parch-dim);margin:12px 0 22px;font-size:14px;">${quizState.score >= quizState.qs.length*0.8 ? 'Достойно Архива. Ты не зря ешь свой хлеб.' : 'Кровь на клинке — значит, учись дальше.'}</p>
+        <button class="btn blood spark" onclick="initTraining()">⟳ Ещё раз</button>
+      </div>
+    `;
+    return;
+  }
+  const q = quizState.qs[quizState.i];
+  const opts = q.a.map((a,idx) => ({t:a, correct:idx === q.c}));
+  box.innerHTML = `
+    <div class="train-hud">
+      <div>ВОПРОС <b>${quizState.i+1}</b>/${quizState.qs.length}</div>
+      <div>СЧЁТ <b>${quizState.score}</b></div>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="answers">
+      ${opts.map(o => `<button class="answer" data-c="${o.correct}">${o.t}</button>`).join('')}
+    </div>
+  `;
+  box.querySelectorAll('.answer').forEach(b => {
+    b.addEventListener('click', e => {
+      if(quizState.answered) return;
+      quizState.answered = true;
+      spark(e.clientX, e.clientY);
+      const correct = b.dataset.c === 'true';
+      box.querySelectorAll('.answer').forEach(x => {
+        x.disabled = true;
+        if(x.dataset.c === 'true') x.classList.add('correct');
+        else if(x === b) x.classList.add('wrong');
+      });
+      if(correct) quizState.score++;
+      setTimeout(() => {
+        quizState.answered = false;
+        quizState.i++;
+        renderQuiz();
+      }, 900);
+    });
+  });
+}
+
+/* ============================================================
+   RENDER: TIERLIST
+   ============================================================ */
+route('tierlist', () => `
+  <h3 class="section-title">Тир-лист</h3>
+  <p class="section-sub">Сила меты. Перетаскивай героев между тирами.</p>
+  ${['S','A','B','C','D'].map(t => `
+    <div class="tier" data-t="${t}">
+      <div class="tier-label">${t}</div>
+      <div class="tier-zone" data-tier="${t}">
+        ${(TIER_DEFAULT[t]||[]).map(h => `<div class="tchip" draggable="true">${h}</div>`).join('')}
+      </div>
+    </div>
+  `).join('')}
+`);
+function initTierlist(){
+  let dragEl = null;
+  document.querySelectorAll('.tchip').forEach(c => {
+    c.addEventListener('dragstart', () => { dragEl = c; c.classList.add('dragging'); });
+    c.addEventListener('dragend', () => { dragEl = null; c.classList.remove('dragging'); });
+  });
+  document.querySelectorAll('.tier-zone').forEach(z => {
+    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('over'));
+    z.addEventListener('drop', e => {
+      e.preventDefault(); z.classList.remove('over');
+      if(dragEl) z.appendChild(dragEl);
+    });
+  });
+}
+
+/* ============================================================
+   RENDER: PROFILE
+   ============================================================ */
+route('profile', () => {
+  const favHeroes = STORE.fav.map(id => HEROES.find(h => h.id === id)).filter(Boolean);
+  return `
+    <h3 class="section-title">Личное Дело</h3>
+    <p class="section-sub">Твой прогресс в Архиве. Достижения, избранное, рекорды.</p>
+    <div class="panel panel-pad" style="margin-bottom:20px;">
+      <div class="profile-hero">
+        <div class="profile-avatar">ᛟ</div>
+        <div class="profile-meta">
+          <h2>БОЕЦ АРХИВА</h2>
+          <p>Достижений: ${Object.keys(STORE.ach).length}/${ACHIEVEMENTS.length} · Избранных: ${favHeroes.length} · Рекорд: ${STORE.best}</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Достижения</h3>
+    <div class="ach-grid">
+      ${ACHIEVEMENTS.map(a => `
+        <div class="ach ${STORE.ach[a.id]?'on':''}">
+          <div class="a-ico">${a.icon}</div>
+          <div>
+            <div class="a-name">${a.name}</div>
+            <div class="a-desc">${STORE.ach[a.id] ? 'Разблокировано' : a.desc}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <h3 class="section-title" style="margin-top:24px;">Избранные герои</h3>
+    ${favHeroes.length ? `
+      <div class="hero-grid">
+        ${favHeroes.map(h => {
+          const A = ATTRS[h.attr];
+          return `
+          <div class="hero-card" onclick="openHero('${h.id}')">
+            <div class="avatar" style="background:${A.grad}">${h.ru.slice(0,2).toUpperCase()}</div>
+            <div class="body">
+              <div class="hname">${h.name}</div>
+              <div class="hru">${h.ru}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    ` : '<p style="color:#7a6a52">Пока пусто. Добавляй героев в избранное — они появятся здесь.</p>'}
+  `;
+});
+
+/* ============================================================
+   RENDER: GLOSSARY
+   ============================================================ */
+route('glossary', () => `
+  <h3 class="section-title">Глоссарий</h3>
+  <p class="section-sub">Сленг Ямы. Слова, которые должен знать каждый.</p>
+  <div class="card-grid">
+    ${GLOSSARY.map(g => `
+      <div class="info-card">
+        <h4>${g.t}</h4>
+        <p>${g.d}</p>
+      </div>
+    `).join('')}
+  </div>
+`);
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openModal(html){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `<div class="modal-back" onclick="closeModal()"></div><div class="modal">${html}</div>`;
+  root.classList.add('open');
+}
+function closeModal(){
+  const root = document.getElementById('modalRoot');
+  root.classList.remove('open');
+  root.innerHTML = '';
+}
+function toggleFav(id){
+  if(STORE.fav.includes(id)){ STORE.fav = STORE.fav.filter(x=>x!==id); toast('Запись удалена', 'Герой вычеркнут из избранного', true); }
+  else { STORE.fav.push(id); toast('Запись добавлена в журнал', 'Герой в избранном', false); }
+  save();
+  closeModal();
+  if(location.hash === '#/heroes') render('heroes');
+  if(location.hash === '#/profile') render('profile');
+}
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeModal();
+});
+
+/* ============================================================
+   NAV BUILD
+   ============================================================ */
+function buildNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = NAV.map(n => `
+    <button class="nav-item" data-id="${n.id}" onclick="navigate('${n.id}')">
+      <span class="ni-icon">${n.icon}</span>
+      <span>${n.label}</span>
+    </button>
+  `).join('');
+}
+buildNav();
+updateStats();
+
+/* ---------- MENU (mobile) ---------- */
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+/* ---------- HOVER DETECT ---------- */
+document.addEventListener('mouseover', e => {
+  if(e.target.closest('button,a,.hero-card,.item-card,.portal,.nav-item,.tchip,.answer,.patch-card,.fbtn')) {
+    document.body.classList.add('hovering');
+  } else {
+    document.body.classList.remove('hovering');
+  }
+});
+
+/* ---------- CLICK SPARK ---------- */
+document.addEventListener('click', e => {
+  spark(e.clientX, e.clientY);
+});
+
+/* ---------- INIT ---------- */
+const startHash = location.hash.replace('#/','') || 'hub';
+navigate(startHash);
+toast('⚔ Архив загружен', 'Добро пожаловать в Яму, боец.', false);
+</script>
+</body>
+</html>
